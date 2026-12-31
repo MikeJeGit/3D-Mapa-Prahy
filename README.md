@@ -13,7 +13,10 @@ Praha ve 3D, dům po domu. Začínáme středem města a další části postupn
 | Počítač | Soubor |
 |---|---|
 | Mac (Apple i Intel) | [**3D-Mapa-Prahy-Mac.zip**](../../releases/latest/download/3D-Mapa-Prahy-Mac.zip) |
-| Windows | připravujeme |
+| Windows | [**3D-Mapa-Prahy.exe**](../../releases/latest/download/3D-Mapa-Prahy.exe) |
+| Windows s procesorem ARM | [**3D-Mapa-Prahy-ARM.exe**](../../releases/latest/download/3D-Mapa-Prahy-ARM.exe) |
+
+Windows je zkušební verze, na Windows ji zkoušíš mezi prvními. Když nejde spustit, [napiš nám to do Issues](../../issues/new?template=nejde-spustit.yml).
 
 **Mapa vychází po částech.** Ke stažení je teď 12 km²: Staré Město, Nové Město (část), Malá Strana, Hradčany, Vinohrady (část), Karlín (část), Smíchov (část), Žižkov (část). Připravujeme: Bubeneč, Vyšehrad, Holešovice, Střešovice, Nusle, Vršovice, Dejvice, Podolí, Troja, Radlice a dalších 93 částí Prahy. Nové části ti program nabídne sám, znovu ho stahovat nemusíš.
 
@@ -101,6 +104,8 @@ Nemáš výkonný komp? Na webu už jsou dvě podobné mapy, stačí je otevří
 ## První spuštění
 
 **Mac:** rozbal zip a poklepej na 3D Mapa Prahy. Mac ho napoprvé odmítne. Otevři Nastavení systému, Soukromí a zabezpečení, sjeď dolů a klikni na Přesto otevřít. Stačí to jednou.
+
+**Windows:** poklepej na stažený soubor. Když se ukáže varování, klikni na Další informace a pak Přesto spustit. Firemní počítač to může zakázat. Program jsme zatím zkoušeli jen na strojích GitHubu. Když nepůjde, [napiš nám, co se stalo](../../issues/new?template=nejde-spustit.yml).
 
 ## Soukromí
 

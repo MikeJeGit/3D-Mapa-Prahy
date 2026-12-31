@@ -13,7 +13,10 @@ Prague in 3D, house by house. We are starting with the city centre and adding mo
 | Computer | File |
 |---|---|
 | Mac (Apple and Intel) | [**3D-Mapa-Prahy-Mac.zip**](../../releases/latest/download/3D-Mapa-Prahy-Mac.zip) |
-| Windows | coming |
+| Windows | [**3D-Mapa-Prahy.exe**](../../releases/latest/download/3D-Mapa-Prahy.exe) |
+| Windows on ARM | [**3D-Mapa-Prahy-ARM.exe**](../../releases/latest/download/3D-Mapa-Prahy-ARM.exe) |
+
+The Windows version is a trial, you are among the first to try it. If it does not start, [tell us in Issues](../../issues/new?template=nejde-spustit.yml).
 
 **The map comes out in parts.** Available now, 12 km²: Staré Město, Nové Město (partly), Malá Strana, Hradčany, Vinohrady (partly), Karlín (partly), Smíchov (partly), Žižkov (partly). Coming: Bubeneč, Vyšehrad, Holešovice, Střešovice, Nusle, Vršovice, Dejvice, Podolí, Troja, Radlice and 93 more parts of Prague. The program offers new parts by itself, you do not need to download it again.
 
@@ -103,6 +106,8 @@ No powerful computer? There are already two similar maps on the web, just open t
 ## First start
 
 **Mac:** unzip the file and double-click 3D Mapa Prahy. Your Mac will refuse it the first time. Open System Settings, Privacy & Security, scroll down and click Open Anyway. You only do this once.
+
+**Windows:** double-click the downloaded file. If a warning appears, click More info, then Run anyway. A work computer may block it. So far we have only tried it on GitHub's machines. If it does not work, [tell us what happened](../../issues/new?template=nejde-spustit.yml).
 
 ## Privacy
 

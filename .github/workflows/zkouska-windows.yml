@@ -16,7 +16,7 @@ jobs:
           - { stroj: windows-latest, soubor: 3D-Mapa-Prahy.exe }
           - { stroj: windows-11-arm, soubor: 3D-Mapa-Prahy-ARM.exe }
     runs-on: ${{ matrix.stroj }}
-    timeout-minutes: 20
+    timeout-minutes: 90 # stroje GitHubu nemají grafiku, mapu kreslí procesor a jeden snímek trvá i desítky sekund
     env:
       VYDANI: ${{ inputs.vydani }}
       SOUBOR: ${{ matrix.soubor }}
@@ -28,7 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh release download "$VYDANI" --pattern "$SOUBOR" --dir program
-      - name: Spustit, stáhnout čtverec, otevřít mapu, poslat hlášení do místní náhrady
+      - name: Projít program jako člověk, hlášení jen do místní náhrady
         shell: python
         run: |
           import base64, http.client, http.server, json, os, pathlib, re, socket, subprocess, sys, threading, time
@@ -40,8 +40,9 @@ jobs:
               def do_POST(s):
                   prijato.append((s.path, s.rfile.read(int(s.headers["Content-Length"])))); b = b'{"cislo":"H-000000-ZKOUSKAAAA"}'; s.send_response(201); s.send_header("Content-Length", str(len(b))); s.end_headers(); s.wfile.write(b)
           srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Prijem); threading.Thread(target=srv.serve_forever, daemon=True).start()
+          P = int(os.environ.get("PRAHA_PORT", 8747)); A = f"http://127.0.0.1:{P}"
           def q(cesta, metoda="GET", telo=None):
-              k = http.client.HTTPConnection("127.0.0.1", 8747, timeout=60); k.request(metoda, cesta, None if telo is None else json.dumps(telo), {"Origin": "http://127.0.0.1:8747"} if metoda != "GET" else {}); r = k.getresponse(); return r.status, r.read()
+              k = http.client.HTTPConnection("127.0.0.1", P, timeout=60); k.request(metoda, cesta, None if telo is None else json.dumps(telo), {"Origin": A} if metoda != "GET" else {}); r = k.getresponse(); return r.status, r.read()
           prostredi = {**os.environ, "PRAHA_PRIJEM": f"http://127.0.0.1:{srv.server_port}", "PRAHA_BEZ_PROHLIZECE": "1", "PRAHA_SLOZKA": str(pathlib.Path("data").resolve())}; prostredi.pop("GH_TOKEN", None)
           p = subprocess.run([str(program)], env=prostredi, timeout=60); je("spuštění jako poklepáním skončilo bez chyby", p.returncode == 0)
           zije = False
@@ -57,34 +58,81 @@ jobs:
                   c = json.loads(q(f"/ctverec/e{x}_n{y}")[1])
                   if c["je"] and (ctverec is None or c["bajtu"] < ctverec[1]): ctverec = (f"e{x}_n{y}", c["bajtu"])
           je(f"nejmenší čtverec středu: {ctverec}", ctverec)
-          je("stahování spuštěné", q("/stahni", "POST", {"ctverec": ctverec[0]})[0] == 200); t = time.time()
-          while (s := json.loads(q("/stav.json")[1]))["prace"]["bezi"] and time.time() - t < 400: time.sleep(1)
-          je(f"čtverec stažený za {time.time() - t:.0f} s {s['prace']['chyba']}", ctverec[0] in s["stazeno"])
+          je("nic ještě není stažené", not s["stazeno"])
           prohlizece = [os.environ.get("PROHLIZEC", ""), r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
           prohlizec = next((x for x in prohlizece if x and os.path.exists(x)), None); je(f"prohlížeč {prohlizec}", prohlizec)
-          def prikaz(z, metoda, **p):  # malý klient WebSocketu, ať zkouška nic neinstaluje
-              b = json.dumps({"id": 1, "method": metoda, "params": p}).encode(); m = os.urandom(4); z.sendall(b"\x81" + (bytes([128 | len(b)]) if len(b) < 126 else b"\xfe" + len(b).to_bytes(2, "big")) + m + bytes(x ^ m[i % 4] for i, x in enumerate(b)))
-              f = z.makefile("rb"); data = b""
-              while True:
-                  h = f.read(2); n = h[1] & 127; n = int.from_bytes(f.read(2 if n == 126 else 8), "big") if n > 125 else n; data += f.read(n)
-                  if h[0] & 128:
-                      d = json.loads(data); data = b""
-                      if d.get("id") == 1: return d.get("result", {})
-          def snimek(jmeno, adresa, aspon, nejdele):
-              """Fotí každé 3 sekundy, dokud obrázek nemá dost obsahu: prázdná nebo načítající se stránka je malá."""
-              profil = pathlib.Path("profil-" + jmeno).resolve(); b = subprocess.Popen([prohlizec, "--headless=new", "--no-first-run", "--enable-unsafe-swiftshader", "--remote-debugging-port=9333", f"--user-data-dir={profil}", "--window-size=1280,800", adresa], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); t = time.time(); o = b""
-              try:
-                  while time.time() - t < nejdele and len(o) < aspon:
-                      time.sleep(3)
-                      try:
-                          k = http.client.HTTPConnection("127.0.0.1", 9333, timeout=10); k.request("GET", "/json"); u = next(x for x in json.loads(k.getresponse().read()) if x["type"] == "page")["webSocketDebuggerUrl"]
-                          z = socket.create_connection(("127.0.0.1", 9333), 90); z.sendall(f"GET {u.split('9333', 1)[1]} HTTP/1.1\r\nHost: 127.0.0.1:9333\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode()); h = b""
-                          while not h.endswith(b"\r\n\r\n"): h += z.recv(1)
-                          o = base64.b64decode(prikaz(z, "Page.captureScreenshot", format="png")["data"]); z.close()
-                      except (OSError, StopIteration, KeyError, ValueError) as e: print("   ještě ne:", type(e).__name__)
-              finally: b.kill(); b.wait()
-              (ven / jmeno).write_bytes(o); je(f"snímek {jmeno}: {len(o) // 1000} kB za {time.time() - t:.0f} s", len(o) >= aspon); time.sleep(2)
-          if prohlizec: snimek("prehled.png", "http://127.0.0.1:8747/", 100_000, 60); snimek("mapa.png", f"http://127.0.0.1:8747/stranky/{ctverec[0]}.html", 400_000, 300)
+          if not prohlizec: sys.exit(1)
+          class Okno:  # malý klient prohlížeče přes WebSocket, ať zkouška nic neinstaluje
+              def __init__(s, adresa):
+                  s.b = subprocess.Popen([prohlizec, "--headless=new", "--no-first-run", "--lang=cs-CZ", "--accept-lang=cs-CZ", "--enable-unsafe-swiftshader", "--remote-debugging-port=9333", f"--user-data-dir={pathlib.Path('profil').resolve()}", "--window-size=1280,860", adresa], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); s.n = 0
+                  for _ in range(60):
+                      try: k = http.client.HTTPConnection("127.0.0.1", 9333, timeout=10); k.request("GET", "/json"); u = next(x for x in json.loads(k.getresponse().read()) if x["type"] == "page")["webSocketDebuggerUrl"]; break
+                      except (OSError, StopIteration, ValueError): time.sleep(1)
+                  s.z = socket.create_connection(("127.0.0.1", 9333), 900); s.z.sendall(f"GET {u.split('9333', 1)[1]} HTTP/1.1\r\nHost: 127.0.0.1:9333\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode()); h = b""
+                  while not h.endswith(b"\r\n\r\n"): h += s.z.recv(1)
+                  s.f = s.z.makefile("rb")
+              def __call__(s, metoda, **p):
+                  s.n += 1; b = json.dumps({"id": s.n, "method": metoda, "params": p}).encode(); m = os.urandom(4); d = bytes([128 | len(b)]) if len(b) < 126 else b"\xfe" + len(b).to_bytes(2, "big"); s.z.sendall(b"\x81" + d + m + bytes(x ^ m[i % 4] for i, x in enumerate(b))); data = b""
+                  while True:
+                      h = s.f.read(2); n = h[1] & 127; n = int.from_bytes(s.f.read(2 if n == 126 else 8), "big") if n > 125 else n; data += s.f.read(n)
+                      if h[0] & 128:
+                          d = json.loads(data); data = b""
+                          if d.get("id") == s.n: return d.get("result", {})
+              def js(s, v):
+                  r = s("Runtime.evaluate", expression=v, awaitPromise=True, returnByValue=True); return r.get("result", {}).get("value")
+              def cekej(s, v, nejdele=60):
+                  t = time.time()
+                  while time.time() - t < nejdele:
+                      if x := s.js(f"(()=>{{try{{return {v}}}catch{{return null}}}})()"): return x
+                      time.sleep(.5)
+              def fotka(s, jmeno, aspon, nejdele=60):
+                  """Fotí, dokud obrázek nemá dost obsahu: stránka, na které se ještě nenačetla fotka, je malá."""
+                  t = time.time()
+                  while True:
+                      o = base64.b64decode(s("Page.captureScreenshot", format="png")["data"]); (ven / jmeno).write_bytes(o)
+                      if len(o) >= aspon or time.time() - t > nejdele: break
+                      time.sleep(1)
+                  je(f"snímek {jmeno}: {len(o) // 1000} kB za {time.time() - t:.0f} s", len(o) >= aspon)
+          VID = "(s=>{const e=document.querySelector(s);return !!e&&e.checkVisibility()&&e.getBoundingClientRect().height>0})"
+          # Bez grafiky zabere kreslení mapy celý procesor a na nic jiného nezbude čas. Brzda nechá mezi snímky mapy pauzu, jinak nemění nic. Zapne se až po naběhnutí mapy a jen na pomalém stroji.
+          BRZDA = "(()=>{const R=requestAnimationFrame.bind(window),Z=cancelAnimationFrame.bind(window),F=new Map();let n=0,ceka=0;const pust=t=>{ceka=0;const f=[...F.values()];F.clear();for(const x of f)try{x(t)}catch(e){reportError(e)}};window.__pauza=0;window.requestAnimationFrame=f=>{if(!window.__pauza&&!ceka)return R(f);F.set(--n,f);if(!ceka){ceka=1;setTimeout(()=>R(pust),window.__pauza)}return n};window.cancelAnimationFrame=i=>{F.delete(i)||Z(i)}})()"
+          o = Okno(A + "/")
+          try:
+              # úvodní stránka: Stáhnout vše, Zastavit, navázat, nová verze
+              je("úvodní stránka nabízí Stáhnout vše", re.fullmatch(r"Stáhnout vše, [\d,]+ [MG]B", o.cekej("document.getElementById('vs').checkVisibility()&&document.getElementById('vs').textContent") or "")); o.fotka("prehled.png", 100_000)
+              o.js("document.getElementById('vs').click()"); je("stahuje se s průběhem", o.cekej("document.getElementById('vb').checkVisibility()&&/ MB z /.test(document.getElementById('vt').textContent)", 30)); o.fotka("stahuje-se.png", 60_000); o.js("document.getElementById('vz').click()"); je("Zastavit zastaví", o.cekej("document.getElementById('vs').checkVisibility()", 30)); time.sleep(1); o.js("document.getElementById('vs').click()"); t = time.time()
+              while time.time() - t < 900 and not (s := json.loads(q("/stav.json")[1]))["vse"]["hotovo"]:
+                  if not s["prace"]["bezi"] and time.time() - t > 5: time.sleep(20); q("/stahni", "POST", {"vse": True})
+                  time.sleep(2)
+              je(f"všechno stažené za {time.time() - t:.0f} s {s['prace']['chyba']}", s["vse"]["hotovo"])
+              je("hlavní je Otevřít mapu", o.cekej("!document.getElementById('vs').checkVisibility()&&document.getElementById('vo').textContent==='Otevřít mapu'", 90)); o.fotka("vsechno.png", 60_000)
+              je("okno nové verze", o.js(f"novaVerze({{verze:'99.0',cs:'Zkouška.',en:'Test.'}}),{VID}('#nova')&&document.getElementById('novah').textContent==='Je venku nová verze 99.0'&&document.getElementById('novab').href==='https://github.com/MikeJeGit/3D-Mapa-Prahy/releases/latest'")); o.js("S.nova={verze:'99.0',cs:'Zkouška.',en:'Test.'};document.getElementById('novax').click()"); je("po zavření jen malý řádek", o.js(f"!{VID}('#nova')&&{VID}('#novam')"))
+              # našeptávač přímo v programu, ještě bez mapy
+              t = time.time(); a = {"adresy": []}
+              while time.time() - t < 180 and not a["adresy"]: a = json.loads(q("/adresy?q=nerudva%20233/47")[1]); time.sleep(1)
+              je(f"program sám najde dům i s překlepem za {time.time() - t:.0f} s: {[x['radek'] for x in a['adresy']][:2]}", any("Nerudova" in x["radek"] for x in a["adresy"]))
+              # mapa
+              o("Page.enable"); o("Page.addScriptToEvaluateOnNewDocument", source=BRZDA); t = time.time(); o("Page.navigate", url=f"{A}/stranky/{ctverec[0]}.html?ram=1"); je("mapa naběhla", o.cekej("!!window.__VRSTVA__&&!!document.querySelector('#kvalita')", 1800)); print(f"   mapa naběhla za {time.time() - t:.0f} s", flush=True); time.sleep(15); o.fotka("mapa.png", 400_000, 900)
+              d = o.js("new Promise(o=>{const t=performance.now();let n=0;const k=()=>++n>3?o((performance.now()-t)/3000):requestAnimationFrame(k);requestAnimationFrame(k)})"); pauza = min(30, d * 1.5) if d > .5 else 0; o.js(f"window.__pauza={pauza * 1000}"); print(f"   jeden snímek mapy trvá {d:.2f} s, pauza mezi snímky {pauza:.1f} s", flush=True)
+              esc = "document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))"
+              for jm, tl, okno, kriz in (("Co se děje", "#b51info", "#info51", "#info51 .x"), ("Počasí", "#b33tlPocasi", "#b33pocasi", "#b33pocasi .x51"), ("Trasa", "#b33tlTrasa", "#b33trasa", "#b33trasa .kr[aria-label='Zavřít trasu']"), ("Prohlídky", "#b51tl", "#b51prohl", "#b51prohl .x51")):
+                  v = []
+                  for zavri in (f"document.querySelector({json.dumps(kriz)}).click()", f"document.querySelector('{tl}').click()", esc): o.js(f"document.querySelector('{tl}').click()"); a = o.js(f"{VID}('{okno}')"); o.js(zavri); v.append(bool(a and not o.js(f"{VID}('{okno}')")))
+                  je(f"{jm}: otevře se a zavře křížkem, druhým kliknutím i Esc {v}", all(v))
+              kv = "(()=>{const l=[...document.querySelectorAll('#kvalita label')];return l.map(e=>[e.querySelector('span').textContent,e.querySelector('input').checked,getComputedStyle(e.querySelector('span'),'::before').content.includes('✓')])})()"
+              for co in ("Plná kvalita", "Úsporně"): o.js(f"[...document.querySelectorAll('#kvalita label')].find(e=>e.textContent.includes('{co}')).click()"); time.sleep(2); k = o.js(kv); je(f"kvalita {co}: zapnutá je jen ona a má fajfku", k and [x[0] for x in k if x[1]] == [co] == [x[0] for x in k if x[2]])
+              # našeptávač
+              o.js("document.getElementById('b20cedule').click()"); r = None
+              o.js("(()=>{const e=document.getElementById('b20hledej');e.value='nerudva 233/47';e.dispatchEvent(new Event('input',{bubbles:true}))})()")  # napsat jen jednou, nové psaní rozběhnuté hledání zahodí
+              o.cekej("[...document.querySelectorAll('#b20sez li')].some(e=>e.textContent.includes('Nerudova'))", 900); r = o.js("[...document.querySelectorAll('#b20sez li')].map(e=>e.textContent).join(' | ')") or ""
+              je(f"našeptávač najde dům i s překlepem: {r[:90]}", "Nerudova" in r); o.fotka("hledani.png", 200_000, 900); o.js("B20.zavriPanel()")
+              # zakreslení se pošle samo a jde vzít zpět
+              o.js("document.getElementById('zn').click()"); je("kreslení řekne, že se to pošle samo", o.cekej("document.querySelector('#kr .rada').textContent.includes('pošle se to samo')", 900)); time.sleep(3)
+              for typ, x, y in (("mousePressed", 500, 300), ("mouseMoved", 580, 360), ("mouseMoved", 660, 420), ("mouseReleased", 660, 420)): o("Input.dispatchMouseEvent", type=typ, x=x, y=y, button="left", buttons=0 if typ == "mouseReleased" else 1, clickCount=1)
+              je("hlášení se odeslalo samo", o.cekej("document.querySelector('#kr .rada').textContent.includes('Odesláno, díky. Číslo')", 600)); je("došlo právě jednou", [c for c, _ in prijato] == ["/hlaseni"]); o.fotka("odeslano.png", 300_000, 900); o.js("document.querySelector('#kr [data-a=zrusit]').click()"); t = time.time()
+              while time.time() - t < 180 and "/zpet" not in [c for c, _ in prijato]: time.sleep(.5)
+              je("Vzít zpět odejde", [c for c, _ in prijato] == ["/hlaseni", "/zpet"]); prijato.clear()
+          finally: o.b.kill(); o.b.wait()
           jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAAIAAgBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q=="
           x, y = (int(v) * 1000 + 500 for v in re.fullmatch(r"e(-\d+)_n(-\d+)", ctverec[0]).groups()); r = q("/hlaseni", "POST", {"id": "zkouskawindows1", "text": "zkouška", "pohled": {"x": x, "y": y}, "krizek": {}, "znacky": [], "vrstvy": {}, "verze_mapy": "0", "okno": {}, "obrazek": jpeg, "cisty": jpeg})
           je(f"hlášení došlo do místní náhrady {r}", r[0] == 200 and len(prijato) == 1 and prijato[0][0] == "/hlaseni"); je("program se ukončí", q("/konec", "POST")[0] == 204); time.sleep(3)

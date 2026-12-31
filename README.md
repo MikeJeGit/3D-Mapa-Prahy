@@ -23,13 +23,20 @@ Windows je zkušební verze, na Windows ji zkoušíš mezi prvními. Když nejde
 
 Program má pár megabajtů, mapu si stáhne sám podle toho, co si vybereš. Program pro Mac je podepsaný a zkontrolovaný Applem. Windows tě napoprvé varuje, tam podepsaný zatím není. [Jak ho pustit](#první-spuštění)
 
+## Co je nového ve verzi 0.2
+
+- **Najdi svůj dům.** Klikni v mapě na červenou ceduli s názvem ulice a napiš adresu. Mapa tam přeletí, překlepy nevadí. Hledá to náš [našeptávač adres](https://github.com/MikeJeGit/naseptavac-adres) přímo u tebe v počítači.
+- **Stáhni všechno jedním tlačítkem.** Když to přerušíš, příště to naváže.
+- **Chyba se pošle sama.** Jak ji dokreslíš, odejde. Fotku přidáš rovnou v mapě a hlášení jde vzít zpět.
+- **Okna už jdou zavřít.** Křížkem, druhým kliknutím i klávesou Esc.
+
 ## Našel jsi chybu? Zakresli ji
 
 Kvůli tomu to pouštíme ven. Trvá to půl minuty:
 
 1. Klikni v mapě na **Zakreslit chybu**.
 2. Zakroužkuj, co nesedí, a připiš větu.
-3. Klikni na **Odeslat**.
+3. To je všechno. Jak dokreslíš, pošle se to samo.
 
 Jde to rovnou k nám, bez účtu. Bez internetu hlášení počká a odejde samo. Co přesně se posílá, uvidíš předem.
 
@@ -41,7 +48,7 @@ Stav k 31. 12. 2026. Seznam ukazuje i program přímo v mapě pod tlačítkem Co
 
 ### Nahlášené chyby
 
-Zatím žádná, najdi první. Neznamená to, že je mapa bez chyb.
+Zatím žádná. Najdi první!
 
 ### O čem víme
 
@@ -123,14 +130,14 @@ Nemáš výkonný komp? Na webu už jsou dvě podobné mapy, stačí je otevří
 
 ## Soukromí
 
-Mapa běží jen u tebe v počítači a nic o tobě nesbírá. K nám se dostane jen to, co sám odešleš, tedy nahlášená chyba nebo fotka. IP adresu k tomu neukládáme.
+Mapa běží jen u tebe v počítači a nic o tobě nesbírá. K nám se dostane jen nahlášená chyba nebo fotka. Chyba, kterou v mapě zakreslíš, se pošle sama, jak dokreslíš. Jde vzít zpět a pak ji smažeme i u nás. IP adresu k tomu neukládáme.
 
 Data leží na Macu v `~/Library/Application Support/3D-Mapa-Prahy`, ve Windows v `%LocalAppData%\3D-Mapa-Prahy`. Smaž tu složku i program a je pryč všechno.
 
 ## Licence
 
-Mapu máš zdarma. Jen ji prosím neprodávej a nenahrávej jinam, kámošům pošli odkaz sem. Screenshoty a videa z ní dávej klidně kamkoli, třeba na YouTube, jen připiš, odkud jsou data. Podrobnosti najdeš v [LICENCE.md](LICENCE.md).
+Program je open source, zdroják najdeš ve složce [program](program/). Mapa je zdarma, ale open source není. Neprodávej ji prosím a nenahrávej jinam, kámošům pošli odkaz sem. Screenshoty a videa z ní dávej klidně kamkoli, třeba na YouTube, jen připiš, odkud jsou data. Podrobnosti najdeš v [LICENCE.md](LICENCE.md).
 
-Datový podklad © IPR Praha a ČÚZK, 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.cs), upraveno. Jízdní řády ROPID, Pražská integrovaná doprava, CC BY 4.0. Lampy Hlavní město Praha, otevřená data. Podniky Overture Maps Foundation, [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/). Poskytovatelé dat mapu neschválili ani za ni neručí.
+Datový podklad © IPR Praha a ČÚZK, 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.cs), upraveno. Adresy v hledání: RÚIAN, © ČÚZK, CC BY 4.0. Jízdní řády ROPID, Pražská integrovaná doprava, CC BY 4.0. Lampy Hlavní město Praha, otevřená data. Podniky Overture Maps Foundation, [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/). Poskytovatelé dat mapu neschválili ani za ni neručí.
 
 Nápady a dotazy patří do [Issues](../../issues/new/choose), víc je v [Jak pomoct](CONTRIBUTING.md).

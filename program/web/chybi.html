@@ -1,0 +1,35 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Čtverec ještě nemáš</title><link rel="stylesheet" href="/spolecne.css"></head><body data-titul="You do not have this part yet"><main><h1 id="n" data-en="You do not have this part yet">Tuhle část ještě nemáš</h1><p id="t" role="status" data-en="Checking how big it is.">Koukám, jak je velká.</p><div class="r"><button id="s" class="h" data-en="Download" hidden>Stáhnout</button><a class="b" id="z" target="_top" data-en="All neighbourhoods">Přehled čtvrtí</a></div></main>
+<script src="/spolecne.js"></script><script>const J = location.pathname.match(/e-\d+_n-\d+/)[0], rekni = (m) => parent !== self && parent.postMessage({ mapa: m }, "*");
+rekni("ziju");
+rekni("hotov");
+$("z").href = `http://127.0.0.1:${location.port}/`;
+(async () => {
+  const c = await (await fetch("/ctverec/" + J)).json();
+  if (!c.je) {
+    if (c.pripravuje) {
+      $("n").textContent = J2("Tuhle část připravujeme", "This part is coming");
+      $("t").textContent = J2("Ještě na ní děláme.", "We are still working on it.");
+    } else $("t").textContent = J2("Sem už mapa nesahá.", "The map does not reach this far.");
+    return;
+  }
+  $("t").textContent = J2(`Má ${MB(c.bajtu)}.`, `It is ${MB(c.bajtu)}.`);
+  $("s").hidden = false;
+  $("s").onclick = async () => {
+    $("s").disabled = true;
+    try {
+      await posli("/stahni", { ctverec: J });
+      for (; ; ) {
+        const s = await (await fetch("/stav.json")).json();
+        $("t").textContent = J2(`Stahuju ${MB(s.prace.mam)} z ${MB(s.prace.bajtu)}.`, `Downloading ${MB(s.prace.mam)} of ${MB(s.prace.bajtu)}.`);
+        if (!s.prace.bezi) {
+          if (s.stazeno.includes(J)) return location.reload();
+          throw Error(s.prace.chyba || J2("Nepovedlo se to.", "That did not work."));
+        }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+    } catch (e) {
+      $("t").textContent = e.message;
+      $("s").disabled = false;
+    }
+  };
+})();</script></body></html>

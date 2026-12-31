@@ -1,0 +1,178 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D mapa Prahy</title><link rel="stylesheet" href="/spolecne.css">
+<style>#prvni{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin:26px 0}#prvni img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#cfe1f0}@media(max-width:680px){#prvni{grid-template-columns:1fr}}
+#pas{position:sticky;top:0;background:#1b2733;color:#fff;padding:12px clamp(18px,4vw,40px);z-index:2}#pas .r{max-width:780px;margin:auto}#pas progress{flex:1;min-width:140px;height:12px;accent-color:#ffd24a}#pas button{background:none;color:#fff;border-color:#fff}
+ul{list-style:none;padding:0;margin:14px 0}li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--c)}li span{flex:1}footer{margin-top:48px;border-top:1px solid var(--c);padding-top:18px}.b51{background:var(--z);border-radius:8px;padding:12px 16px}
+#vse{margin:26px 0 34px}#vse .r{gap:14px}#vse button,#vse .b{min-height:52px;padding:0 24px;font-size:17px}#vse .h{min-height:76px;padding:0 40px;font-size:24px;border-radius:12px;letter-spacing:-.005em}#vse .m{margin:12px 0 0;font-size:15.5px}#vb progress{display:block;width:100%;height:18px;accent-color:var(--r);margin:0 0 10px}#vb p{font-size:18px;font-weight:600;margin:0 0 14px}
+#nova{position:relative;background:var(--z);border-radius:12px;padding:24px 64px 26px 26px;margin:0 0 26px}#nova h2{font-size:28px;margin:0 0 8px;line-height:1.2}#nova p{margin:0 0 18px;font-size:18px}#nova .b{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;font-size:19px;background:var(--t);color:var(--p);border-color:var(--t)}#novax{position:absolute;right:8px;top:8px;width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;font-size:24px}#novam{margin:0 0 12px;font-size:15.5px}
+@media(max-width:480px){#nova{padding:20px 20px 22px}#nova h2{padding-right:40px;font-size:24px}#nova .b{width:100%;justify-content:center;box-sizing:border-box;padding:0 12px}#vse .r>*{width:100%}#vse .h{padding:0 14px;font-size:21px;white-space:normal}}</style></head><body data-titul="3D map of Prague">
+<div id="pas" role="status" hidden><div class="r"><span id="pt" class="v"></span><progress id="pp" max="1" value="0" aria-label="Staženo / Downloaded"></progress><button id="stop" data-en="Stop">Zastavit</button></div></div>
+<main><section id="nova" aria-labelledby="novah" hidden><button id="novax" type="button">×</button><h2 id="novah"></h2><p id="novat"></p><a class="b" id="novab" target="_blank" rel="noopener noreferrer" href="https://github.com/MikeJeGit/3D-Mapa-Prahy/releases/latest"></a></section><p id="novam" hidden><span></span> <a target="_blank" rel="noopener noreferrer" href="https://github.com/MikeJeGit/3D-Mapa-Prahy/releases/latest"></a></p><h1 data-en="3D map of Prague">3D mapa Prahy</h1><p data-en="Download everything, or just your neighbourhood. After that it works offline.">Stáhni si všechno, nebo jen svoji čtvrť. Pak to jede i bez internetu.</p>
+<section id="vse" aria-label="Stáhnout mapu / Download the map"><div id="vb" hidden><progress id="vp" max="1" value="0" aria-labelledby="vt"></progress><p id="vt" class="v"></p></div><div class="r"><button id="vs" class="h" hidden></button><a id="vo" class="b" hidden></a><button id="vz" data-en="Stop" hidden>Zastavit</button></div><p id="vm" class="chyba" hidden></p><p id="vi" class="m v" role="status"></p></section><p id="slaby" class="b51" hidden><b data-en="This computer will probably struggle with it.">Tenhle počítač to asi neutáhne.</b> <span id="slabyt"></span> <span data-en="There are two similar maps on the web that will run better:">Na webu jsou dvě podobné mapy, ty pojedou líp:</span> <a href="https://tinyprague.cz" target="_blank" rel="noopener noreferrer">tinyprague.cz</a> <span data-en="with live public transport (in Czech) and">s živou MHD a</span> <a href="https://tinyprague.com" target="_blank" rel="noopener noreferrer">tinyprague.com</a>, <span data-en="the whole city from above. They share a name, but different people make them. We love them both :)">celá Praha shora. Jmenují se stejně, ale každou dělá někdo jiný. Máme je rádi obě :)</span></p><p id="svet" class="b51" hidden></p><p id="chyba" class="chyba" role="alert" hidden></p>
+<p id="akt" hidden><b data-en="The map got fixes.">Máme opravenou mapu.</b> <span id="aktt"></span> <button id="aktb" data-en="Update">Aktualizovat</button></p>
+<section id="prvni"><img id="obr" alt=""><div><h2 id="pn" style="margin-top:0"></h2><p id="pi" class="m v"></p><div class="r" id="pb"></div></div></section>
+<h2 data-en="More parts of the city">Další části města</h2><p class="m v" id="disk"></p><ul id="seznam"></ul><section id="pripr" hidden><h2 data-en="Coming next">Připravujeme</h2><p id="priprt"></p><p class="m" data-en="They show up here once they are done.">Až budou hotové, objeví se tady.</p></section>
+<footer class="r"><a class="b" href="/hlaseni" id="hl">Moje hlášení</a><a class="b" href="/zdroje" data-en="Data sources">Zdroje dat</a><button id="konec" data-en="Quit the program">Ukončit program</button><span class="m" id="verze"></span></footer></main>
+<script src="/spolecne.js"></script><script>let S, casovac;
+const chyba = (t) => {
+  $("chyba").textContent = t;
+  $("chyba").hidden = !t;
+};
+const akce = async (c, d) => {
+  chyba("");
+  try {
+    S = await posli(c, d) || S;
+    kresli();
+  } catch (e) {
+    chyba(e.message[0].toUpperCase() + e.message.slice(1) + ".");
+  }
+};
+const prvek = (t, x, f, tr) => {
+  const e = document.createElement(t);
+  e.textContent = x;
+  if (f) e.onclick = f;
+  if (tr) e.className = tr;
+  return e;
+};
+const odkaz = (r, tr) => {
+  const a = prvek("a", J2("Otevřít", "Open"), 0, "b " + tr);
+  a.href = `/stranky/${r.otevri}.html`;
+  a.setAttribute("aria-label", J2("Otevřít ", "Open ") + r.nazev);
+  return a;
+};
+const dalsi = (r) => r.ceka ? J2(` Další ${r.ceka} km² připravujeme.`, ` Another ${r.ceka} km² is coming.`) : "";
+const vejde = (r) => S.volno < 0 || S.volno >= r.chybi + S.rezerva;
+const stahni = (r, d, tr) => {
+  const b = prvek("button", `${r.mam ? J2("Dostáhnout", "Get the rest,") : J2("Stáhnout", "Download")} ${MB(r.chybi)}`, () => akce("/stahni", d), tr);
+  b.disabled = S.prace.bezi || !vejde(r);
+  b.setAttribute("aria-label", `${J2("Stáhnout", "Download")} ${r.nazev}, ${MB(r.chybi)}`);
+  return b;
+};
+const vymen = (kam, deti) => {
+  const k = kam.contains(document.activeElement) && document.activeElement.getAttribute("aria-label");
+  kam.replaceChildren(...deti);
+  if (k) ([...kam.querySelectorAll("a,button:not(:disabled)")].find((e) => e.getAttribute("aria-label").split(",")[0] === k.split(",")[0]) || (S.prace.bezi ? $(videt ? "vz" : "stop") : null))?.focus({ preventScroll: true });
+};
+const jmeno = (p) => p.nazev === "Celá mapa" ? J2("Všechno", "Everything") : p.nazev === "Aktualizace" ? J2("Aktualizace", "Update") : p.nazev;
+const preloz = (t) => !EN ? t : t.startsWith("Zastaveno") ? "Stopped. It picks up where it left off." : t.replace("Stahování se přerušilo: ", "The download was interrupted: ");
+let videt = true, bezelo = false, zavrena = null;
+try {
+  zavrena = localStorage.getItem("praha.nova");
+} catch {
+}
+function novaVerze(n) {
+  const mala = !!n && zavrena === n.verze;
+  $("nova").hidden = !n || mala;
+  $("novam").hidden = !mala;
+  if (!n) return;
+  const h = J2(`Je venku nová verze ${n.verze}`, `Version ${n.verze} is out`), x = J2("Stáhnout novou verzi", "Download the new version");
+  $("novah").textContent = h;
+  $("novat").textContent = J2(n.cs, n.en);
+  $("novat").hidden = !J2(n.cs, n.en);
+  $("novab").textContent = x;
+  $("novax").setAttribute("aria-label", J2("Zavřít", "Close"));
+  $("novam").firstElementChild.textContent = h + ".";
+  $("novam").lastElementChild.textContent = J2("Stáhnout", "Download");
+}
+$("novax").onclick = () => {
+  zavrena = S.nova && S.nova.verze;
+  try {
+    localStorage.setItem("praha.nova", zavrena);
+  } catch {
+  }
+  novaVerze(S.nova);
+  $("novam").lastElementChild.focus({ preventScroll: true });
+};
+function hlavni(pr) {
+  const v = S.vse, chybi = v.chybi, hotovo = v.hotovo && !chybi, prvni = S.ctvrti.find((c) => c.nazev === S.prvni), kam = prvni.otevri || v.otevri, malo = !pr.bezi && !hotovo && !vejde(v), zmena = pr.bezi !== bezelo;
+  bezelo = pr.bezi;
+  const casti = S.ctvrti.length, mam = S.ctvrti.filter((c) => c.hotovo).length, naAkci = [$("vs"), $("vz"), $("stop")].includes(document.activeElement);
+  $("vb").hidden = $("vz").hidden = !pr.bezi;
+  $("vp").value = pr.bajtu ? pr.mam / pr.bajtu : 1;
+  $("vt").textContent = `${pr.nazev === "Celá mapa" ? "" : jmeno(pr) + ": "}${MB(pr.mam)} ${J2("z", "of")} ${MB(pr.bajtu)}, ${J2(`hotovo ${mam} z ${casti} čtvrtí`, `${mam} of ${casti} neighbourhoods done`)}`;
+  $("vs").hidden = pr.bezi || hotovo;
+  $("vs").disabled = malo;
+  $("vs").textContent = `${J2("Stáhnout vše", "Download everything")}, ${MB(chybi)}`;
+  $("vo").hidden = !kam;
+  $("vo").className = hotovo || pr.bezi ? "b h" : "b";
+  $("vo").textContent = J2("Otevřít mapu", "Open the map");
+  if (kam) $("vo").href = `/stranky/${kam}.html`;
+  $("vm").hidden = !malo;
+  if (malo) $("vm").textContent = J2(`Nevejde se ti to na disk. Uvolni ještě ${MB(chybi + S.rezerva - S.volno)}.`, `It won't fit on your disk. Free up another ${MB(chybi + S.rezerva - S.volno)}.`);
+  const i = pr.bezi ? kam ? J2("Stahuje se. Mapu můžeš pustit už teď, zbytek se dotáhne.", "Downloading. You can open the map now, the rest will catch up.") : J2("Stahuje se. Za chvilku půjde mapa pustit.", "Downloading. You can open the map in a moment.") : hotovo ? J2("Máš všechno. Až přidáme další kus Prahy, objeví se tady.", "You have it all. When we add another bit of Prague, it shows up here.") : v.mam || chybi < v.bajtu ? J2(`Máš ${v.mam} z ${v.ctvercu} km², stáhne se jen zbytek.`, `You have ${v.mam} of ${v.ctvercu} km², only the rest gets downloaded.`) : J2(`Zatím je hotových ${v.ctvercu} km², čtvrtí: ${casti}.`, `${v.ctvercu} km² done so far, ${casti} neighbourhoods.`);
+  if ($("vi").textContent !== i) $("vi").textContent = i;
+  if (zmena && naAkci) (pr.bezi ? $(videt ? "vz" : "stop") : !$("vs").hidden && !malo ? $("vs") : $("vo")).focus({ preventScroll: true });
+}
+function kresli() {
+  const p = S.ctvrti.find((c) => c.nazev === S.prvni), pr = S.prace;
+  $("pn").textContent = p.nazev;
+  $("pi").textContent = (p.hotovo ? J2(`Staženo, ${p.ctvercu} km².`, `Downloaded, ${p.ctvercu} km².`) : `${p.ctvercu} km², ${J2("stáhne se", "download")} ${MB(p.chybi)}.`) + dalsi(p);
+  vymen($("pb"), p.hotovo ? [odkaz(p, "")] : [stahni(p, { ctvrt: p.nazev }, "")]);
+  $("disk").textContent = S.volno < 0 ? "" : `${J2("Volné místo na disku", "Free disk space")}: ${MB(S.volno)}.`;
+  vymen($("seznam"), S.ctvrti.filter((c) => c !== p).map((c) => {
+    const d = { ctvrt: c.nazev };
+    const l = document.createElement("li"), n = prvek("span", "");
+    n.append(prvek("b", c.nazev), prvek("span", ` ${c.ctvercu} km², ${MB(c.bajtu)}${c.hotovo ? "" : vejde(c) ? "" : J2(", nevejde se na disk", ", won't fit on your disk")}${c.ceka ? "." + dalsi(c) : ""}`, 0, "m v"));
+    l.append(n, c.hotovo ? odkaz(c, "") : stahni(c, d, ""));
+    return l;
+  }));
+  $("akt").hidden = !S.aktualizace.ctvercu || pr.bezi;
+  $("aktt").textContent = J2(`Opravili jsme ${S.aktualizace.ctvercu} km² z toho, co máš. Stáhne se ${MB(S.aktualizace.bajtu)}.`, `We fixed ${S.aktualizace.ctvercu} km² of what you have. Download ${MB(S.aktualizace.bajtu)}.`);
+  $("pripr").hidden = !S.pripravujeme.length;
+  $("priprt").textContent = vycet(S.pripravujeme);
+  $("svet").hidden = !S.svet;
+  $("svet").textContent = "You are outside Czechia and Slovakia, so this will be slower." + (EN ? "" : " Jsi mimo Česko a Slovensko, půjde to pomaleji.");
+  novaVerze(S.nova);
+  hlavni(pr);
+  $("pas").hidden = !pr.bezi || videt;
+  $("pp").value = pr.bajtu ? pr.mam / pr.bajtu : 1;
+  $("pt").textContent = `${jmeno(pr)}: ${MB(pr.mam)} ${J2("z", "of")} ${MB(pr.bajtu)}`;
+  if (!pr.bezi && pr.chyba) chyba(preloz(pr.chyba));
+  $("hl").textContent = `${J2("Moje hlášení", "My reports")} (${S.hlaseni}${S.ceka ? `, ${J2("čeká", "waiting")} ${S.ceka}` : ""})`;
+  $("verze").textContent = `${J2("Mapa", "Map")} ${S.verze}, program ${S.program}`;
+  clearTimeout(casovac);
+  casovac = setTimeout(obnov, pr.bezi ? 700 : 6e4);
+}
+async function obnov() {
+  try {
+    S = await (await fetch("/stav.json")).json();
+    kresli();
+  } catch {
+    chyba(J2("Program neběží. Pusť ho znovu.", "The program is not running. Start it again."));
+  }
+}
+$("stop").onclick = $("vz").onclick = () => akce("/zastav");
+$("vs").onclick = () => akce("/stahni", { vse: true });
+new IntersectionObserver((e) => {
+  videt = e[0].isIntersecting;
+  if (S) $("pas").hidden = !S.prace.bezi || videt;
+}).observe($("vse"));
+addEventListener("focus", () => obnov());
+$("aktb").onclick = () => akce("/stahni", { aktualizuj: true });
+$("konec").onclick = async () => {
+  try {
+    await posli("/konec");
+  } catch {
+  }
+  document.querySelector("main").innerHTML = J2("<h1>Program je ukončený</h1><p>Okno klidně zavři. Mapa ti v počítači zůstala.</p>", "<h1>The program has quit</h1><p>You can close this window. The map is still on your computer.</p>");
+};
+(() => {
+  let d = "", g = null;
+  try {
+    g = document.createElement("canvas").getContext("webgl2");
+    if (!g) d = J2("Prohlížeč tu neumí WebGL 2.", "The browser here can't do WebGL 2.");
+    else {
+      const e = g.getExtension("WEBGL_debug_renderer_info");
+      if (/SwiftShader|llvmpipe|Basic Render|Software/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER))) d = J2("Nemá grafiku, všechno počítá procesor.", "It has no graphics card, the processor does it all.");
+      const z = g.getExtension("WEBGL_lose_context");
+      z && z.loseContext();
+    }
+  } catch {
+    d = J2("Prohlížeč tu neumí WebGL 2.", "The browser here can't do WebGL 2.");
+  }
+  $("slabyt").textContent = d;
+  $("slaby").hidden = !d;
+})();
+obnov().then(() => {
+  setTimeout(obnov, 2500);
+  if (S) $("obr").src = "/nahledy/prvni.jpg";
+});</script></body></html>

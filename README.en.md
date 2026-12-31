@@ -23,13 +23,20 @@ The Windows version is a trial, you are among the first to try it. If it does no
 
 The program is a few megabytes, it downloads the parts of the map you pick. The Mac version is signed and checked by Apple. Windows will warn you the first time, because that version is not signed yet. [How to open it](#first-start)
 
+## What is new in version 0.2
+
+- **Find your house.** Click the red street sign in the map and type an address. The map flies there, typos are fine. The search is our own [address autocomplete](https://github.com/MikeJeGit/naseptavac-adres) and runs right on your computer.
+- **Download everything with one button.** If you stop it, it picks up where it left off.
+- **Errors send themselves.** Once you finish drawing, it goes out. You can add a photo right in the map and take a report back.
+- **Windows can be closed now.** With the cross, a second click or Esc.
+
 ## Found an error? Draw it
 
 This is why we are letting it out. It takes half a minute:
 
 1. Click **Zakreslit chybu** (Draw an error) in the map.
 2. Circle what is wrong and add a sentence, in English is fine.
-3. Click **Odeslat** (Send).
+3. That is all. Once you finish drawing, it sends itself.
 
 It goes straight to us, no account needed. Without internet the report waits and leaves by itself later. You see exactly what is sent beforehand.
 
@@ -41,7 +48,7 @@ As of 31 December 2026. The program also shows the list in the map under What's 
 
 ### Reported errors
 
-None yet, find the first one. That does not mean the map is free of errors.
+None yet. Find the first one!
 
 ### What we know about
 
@@ -125,14 +132,14 @@ No powerful computer? There are already two similar maps on the web, just open t
 
 ## Privacy
 
-The map runs only on your computer and collects nothing about you. We only get what you send yourself, meaning an error report or a photo. We do not store your IP address with it.
+The map runs only on your computer and collects nothing about you. We only get an error report or a photo. An error you draw in the map sends itself once you finish drawing. You can take it back and then we delete it too. We do not store your IP address with it.
 
 The data is in `~/Library/Application Support/3D-Mapa-Prahy` on a Mac and in `%LocalAppData%\3D-Mapa-Prahy` on Windows. Delete that folder and the program and everything is gone.
 
 ## Licence
 
-The map is free. Just please don't sell it or upload it elsewhere, send your friends a link here. Post screenshots and videos of it anywhere you like, YouTube included, just say where the data comes from. Details are in [LICENCE.md](LICENCE.md).
+The program is open source, the code is in the [program](program/) folder. The map is free but not open source. Please don't sell it or upload it elsewhere, send your friends a link here. Post screenshots and videos of it anywhere you like, YouTube included, just say where the data comes from. Details are in [LICENCE.md](LICENCE.md).
 
-Base data © IPR Praha and ČÚZK, 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified. Timetables ROPID, Prague Integrated Transport, CC BY 4.0. Street lamps City of Prague, open data. Restaurants and bars Overture Maps Foundation, [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/). The data providers have not endorsed the map and are not liable for it.
+Base data © IPR Praha and ČÚZK, 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified. Addresses in the search: RÚIAN, © ČÚZK, CC BY 4.0. Timetables ROPID, Prague Integrated Transport, CC BY 4.0. Street lamps City of Prague, open data. Restaurants and bars Overture Maps Foundation, [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/). The data providers have not endorsed the map and are not liable for it.
 
 Ideas and questions go to [Issues](../../issues/new/choose), more in [How to help](CONTRIBUTING.en.md).

@@ -4,16 +4,20 @@ Platí české znění. Anglický překlad je níž. / The Czech text applies, a
 
 ## Česky
 
-© 2026 autoři 3D mapy Prahy. Licence se vztahuje na program 3D Mapa Prahy a na hotovou mapu, kterou program stahuje.
+© 2026 autoři 3D mapy Prahy.
+
+**Program** 3D Mapa Prahy je open source pod licencí MIT, text je v [program/LICENSE](program/LICENSE). Platí i pro hotový program ke stažení. Můžeš ho kopírovat, měnit i šířit dál.
+
+**Mapa**, kterou program stahuje, pod MIT není. Platí pro ni tohle:
 
 **Smíš zdarma**
-- nainstalovat program na svoje počítače, stáhnout si mapu a používat ji pro sebe, doma, ve škole i v práci,
+- stáhnout si mapu do svých počítačů a používat ji pro sebe, doma, ve škole i v práci,
 - zveřejnit obrázky a videa z mapy, i na kanálu, který vydělává, když u nich necháš zdroje dat, například: 3D mapa Prahy, © IPR Praha, ČÚZK, ROPID, Overture Maps Foundation.
 
 **Bez našeho písemného svolení nesmíš**
-- program ani hotovou mapu kopírovat dál, nahrávat jinam, prodávat nebo pronajímat; pošli lidem odkaz na tuhle stránku,
-- vydávat je pod jiným jménem nebo za vlastní,
-- vytahovat z nich modely, obrázky a kód a stavět z nich jinou mapu, hru nebo službu.
+- hotovou mapu kopírovat dál, nahrávat jinam, prodávat nebo pronajímat; pošli lidem odkaz na tuhle stránku,
+- vydávat ji pod jiným jménem nebo za vlastní,
+- vytahovat z ní modely a obrázky a stavět z nich jinou mapu, hru nebo službu.
 
 **Čeho se omezení netýká**
 - Zdrojových dat, ze kterých mapa vznikla, a částí mapy, které podléhají jejich licencím. Data IPR Praha, ČÚZK a ROPID jsou pod CC BY 4.0, lampy jsou otevřená data hlavního města Prahy, podniky od Overture Maps Foundation jsou pod CDLA Permissive 2.0. Práva, která ti tyhle licence dávají, máš dál, a kdyby si s naší licencí odporovaly, mají přednost. Seznam je v programu pod Zdroje dat.
@@ -22,20 +26,24 @@ Platí české znění. Anglický překlad je níž. / The Czech text applies, a
 
 **Bez záruky.** Mapa není přesný podklad pro stavbu, navigaci ani úřední účely. Část věcí v ní je odhad. Program i mapu dáváme zdarma a tak, jak jsou. Za škodu odpovídáme jen tam, kde to zákon nedovoluje vyloučit.
 
-Když licenci porušíš, tvoje právo program a mapu používat končí.
+Když tyhle podmínky porušíš, tvoje právo mapu používat končí. Práv z licence MIT k programu se to netýká.
 
 ## English translation
 
-© 2026 the authors of the 3D map of Prague. The licence covers the program 3D Mapa Prahy and the finished map it downloads.
+© 2026 the authors of the 3D map of Prague.
+
+**The program** 3D Mapa Prahy is open source under the MIT licence, see [program/LICENSE](program/LICENSE). That includes the ready-made program you download. You may copy it, change it and pass it on.
+
+**The map** the program downloads is not under MIT. These terms apply to it:
 
 **You may, free of charge**
-- install the program on your computers, download the map and use it for yourself, at home, at school and at work,
+- download the map to your computers and use it for yourself, at home, at school and at work,
 - publish pictures and videos of the map, including on a channel that earns money, if you keep the data sources with them, for example: 3D map of Prague, © IPR Praha, ČÚZK, ROPID, Overture Maps Foundation.
 
 **Without our written permission you may not**
-- copy the program or the finished map further, upload them elsewhere, sell or rent them; send people a link to this page instead,
-- publish them under another name or as your own,
-- extract models, images or code from them and build another map, game or service with them.
+- copy the finished map further, upload it elsewhere, sell or rent it; send people a link to this page instead,
+- publish it under another name or as your own,
+- extract models or images from it and build another map, game or service with them.
 
 **What the restrictions do not cover**
 - The source data the map was made from, and parts of the map governed by its licences. Data from IPR Praha, ČÚZK and ROPID is under CC BY 4.0, street lamps are open data of the City of Prague, and restaurants and bars from the Overture Maps Foundation are under CDLA Permissive 2.0. You keep the rights those licences give you, and they prevail if they conflict with ours. The list is in the program under Zdroje dat.
@@ -44,7 +52,7 @@ Když licenci porušíš, tvoje právo program a mapu používat končí.
 
 **No warranty.** The map is not an accurate basis for construction, navigation or official purposes. Some of it is estimated. We provide the program and the map free of charge and as they are. We are liable for damage only where the law does not allow us to exclude it.
 
-If you break the licence, your right to use the program and the map ends.
+If you break these terms, your right to use the map ends. Your rights to the program under the MIT licence are not affected.
 
 ## Go
 

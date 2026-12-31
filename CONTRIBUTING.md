@@ -14,7 +14,7 @@ Mapu použijeme i v dalších projektech, které kolem ní chystáme. Kdo nám s
 
 **Program se nespustí.** Napiš do Issues, jaký máš počítač, systém a prohlížeč a co se stalo.
 
-Úpravy kódu nepřijímáme, zdrojový kód zveřejněný není.
+**Umíš programovat?** Kód programu je ve složce [program](program/). Opravy vítáme, pošli pull request.
 
 ## Co se s hlášením stane
 

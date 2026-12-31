@@ -1,0 +1,81 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moje hlášení</title><link rel="stylesheet" href="/spolecne.css"><style>article{border-top:1px solid var(--c);padding:22px 0}article img{width:100%;border-radius:8px;display:block;margin:10px 0}</style></head><body data-titul="My reports"><main><a class="zpet" href="/" data-en="Overview">Přehled čtvrtí</a><h1 data-en="My reports">Moje hlášení</h1><p id="c" hidden data-en="The number tells us the report is yours. Do not show it to anyone.">Podle čísla poznáme, že je hlášení tvoje. Nikomu ho neukazuj.</p><p id="i" class="m"></p><div id="s"></div></main>
+<input type="file" id="f" accept="image/*" hidden><script src="/spolecne.js"></script><script>const prvek = (z, tr, t) => {
+  const e = document.createElement(z);
+  if (tr) e.className = tr;
+  if (t != null) e.textContent = t;
+  return e;
+};
+const vycisti = async (soubor) => {
+  const o = await createImageBitmap(soubor), m = Math.min(1, 1600 / Math.max(o.width, o.height)), c = document.createElement("canvas");
+  c.width = Math.round(o.width * m);
+  c.height = Math.round(o.height * m);
+  c.getContext("2d", { alpha: false }).drawImage(o, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.85);
+};
+const vyber = () => new Promise((ok) => {
+  const f = $("f");
+  f.value = "";
+  f.onchange = () => ok(f.files[0]);
+  f.oncancel = () => ok(null);
+  f.click();
+});
+let casovac;
+(async function nacti() {
+  clearTimeout(casovac);
+  const d = await (await fetch("/hlaseni.json")).json(), ceka = d.hlaseni.filter((h) => !h.odeslano && !h.odmitnuto).length;
+  $("i").textContent = !d.hlaseni.length ? J2("Zatím nic. Až v mapě něco nebude sedět, klikni na Zakreslit chybu.", "Nothing yet. When something looks wrong on the map, click Draw an error.") : ceka ? J2(`Ještě neodešlo: ${ceka}. Zkoušíme to každou minutu.`, `Not sent yet: ${ceka}. We try every minute.`) : "";
+  $("c").hidden = !d.hlaseni.some((h) => h.odeslano);
+  $("s").replaceChildren(...d.hlaseni.map((h) => {
+    const a = prvek("article"), n = prvek("h2", "", h.text || J2("Bez textu", "No text")), i = prvek("img"), r = prvek("div", "r"), t = prvek("p", "m", h.kdy + (h.odeslano ? J2(", odesláno", ", sent") : h.odmitnuto ? J2(", nepovedlo se poslat", ", could not be sent") : J2(", čeká na odeslání", ", waiting to be sent")) + (h.fotka ? J2(", s fotkou", ", with a photo") : h.fotkaCeka ? J2(", fotka ještě čeká", ", photo still waiting") : ""));
+    n.style.marginTop = 0;
+    i.alt = J2("Mapa se zakreslenou chybou", "Map with the error drawn");
+    if (/^data:image\/jpeg;base64,/.test(h.obrazek)) i.src = h.obrazek;
+    const b = (x, tr, f) => {
+      const q = prvek("button", tr, x);
+      q.onclick = async () => {
+        q.disabled = true;
+        try {
+          await f(q);
+          await nacti();
+        } catch (e) {
+          t.textContent = EN ? "That did not work. Try it again." : e.message;
+          t.className = "chyba";
+          q.disabled = false;
+        }
+      };
+      return q;
+    };
+    const c = prvek("p", "r");
+    if (h.odeslano) {
+      const kod = prvek("b", "v", h.odeslano), k = prvek("button", "", J2("Kopírovat", "Copy"));
+      k.setAttribute("aria-label", J2("Kopírovat číslo hlášení", "Copy the report number"));
+      k.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(h.odeslano);
+          k.textContent = J2("Zkopírováno", "Copied");
+        } catch {
+          getSelection().selectAllChildren(kod);
+          k.textContent = J2("Označené, zkopíruj si to", "Selected, copy it now");
+        }
+        setTimeout(() => {
+          k.textContent = J2("Kopírovat", "Copy");
+        }, 2500);
+      };
+      c.append(prvek("span", "", J2("Číslo hlášení:", "Report number:")), kod, k);
+    }
+    if (!h.odeslano && !h.odmitnuto) r.append(b(J2("Zkusit teď", "Try now"), "h", async () => {
+      await posli("/hlaseni/posli");
+      await new Promise((q) => setTimeout(q, 1500));
+    }));
+    const fotka = h.odeslano && !h.fotka && !h.fotkaCeka;
+    if (fotka) r.append(b(J2("Přidat fotku", "Add a photo"), "", async () => {
+      const o = await vyber();
+      if (o) await posli(`/hlaseni/${h.id}/fotka`, { fotka: await vycisti(o) });
+    }));
+    r.append(h.odmitnuto ? b(J2("Smazat", "Delete"), "", () => posli(`/hlaseni/${h.id}`, null, "DELETE")) : b(J2("Vzít zpět", "Take back"), "", () => posli(`/kresba/${h.id}/zpet`)));
+    if (fotka) r.append(prvek("small", "m", J2("Pošli svoji fotku. Použijeme ji jen k opravě mapy.", "Send your own photo. We only use it to fix the map.")));
+    a.append(n, t, ...h.odeslano ? [c] : [], i, r);
+    return a;
+  }));
+  if (ceka) casovac = setTimeout(nacti, 15e3);
+})();</script></body></html>

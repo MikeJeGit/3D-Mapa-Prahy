@@ -14,7 +14,7 @@ We will also use the map in other projects we are preparing around it. If you he
 
 **The program does not start.** Tell us in Issues which computer, system and browser you have and what happened.
 
-We do not accept code changes, the source code is not published.
+**Can you code?** The program's code is in the [program](program/) folder. Fixes are welcome, send a pull request.
 
 ## What happens with a report
 

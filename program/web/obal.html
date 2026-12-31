@@ -1,0 +1,230 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Praha 3D</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#cfe1f0}iframe,#stop{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}#stop{z-index:5;object-fit:fill;transition:opacity .22s linear;pointer-events:none}iframe{z-index:1}iframe.stary{z-index:3;transition:opacity .18s linear;pointer-events:none}iframe.predek{z-index:2}</style></head><body><script>try {
+  new EventSource("/zive");
+  if (localStorage.getItem("praha.usporne") === null) {
+    let g = "";
+    try {
+      const c = document.createElement("canvas").getContext("webgl"), e = c.getExtension("WEBGL_debug_renderer_info");
+      g = c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER) || "";
+      c.getExtension("WEBGL_lose_context").loseContext();
+    } catch {
+    }
+    const silny = /Apple M\d+ (Pro|Max|Ultra)|RTX|Radeon RX [6-9]\d{3}/.test(g) && (navigator.hardwareConcurrency || 0) >= 10;
+    localStorage.setItem("praha.usporne", silny ? "0" : "1");
+  }
+} catch {
+}
+"use strict";
+const HRANA = 200, ZPET = 80, STRANKA = /e(-?\d+)_n(-?\d+)\.html$/;
+if (self !== top) {
+  const u = new URL(location.href);
+  u.searchParams.set("ram", "1");
+  location.replace(u);
+} else (() => {
+  const U = new URLSearchParams(location.search), mistni = /^(127\.0\.0\.1|localhost)$/.test(location.hostname), dva = U.has("dva"), jeden = !dva && (mistni || matchMedia("(pointer: coarse)").matches);
+  let poslAdr = "", oddelene = mistni, cislo = 0, predek = null, soused = null, minuly = "", vymena = null, posledniVymena = 0, vadny = {}, url = 0;
+  const mereni = window.__MERENI__ = [];
+  const jmeno = (x, y) => `e${Math.floor(x / 1e3)}_n${Math.floor(y / 1e3)}`, rekni = (r, z) => r && r.el.contentWindow && r.el.contentWindow.postMessage(z, "*");
+  const uloziste = () => {
+    const o = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        o[k] = localStorage.getItem(k);
+      }
+    } catch {
+    }
+    return o;
+  };
+  function ram(t, dotaz, hash, vzadu) {
+    const el = document.createElement("iframe"), q = new URLSearchParams(dotaz);
+    q.set("ram", "1");
+    if (vzadu) q.set("pozadi", "1");
+    const puvod = oddelene ? `http://d${(jeden ? Math.floor(cislo++ / 10) : cislo++) % 6 + 1}.localhost:${location.port}` : location.origin;
+    if (oddelene) el.name = JSON.stringify({ uloziste: uloziste() });
+    el.allow = "clipboard-read; clipboard-write; fullscreen";
+    el.title = "Mapa Prahy";
+    el.src = `${puvod}/stranky/${t}.html?${q}${hash || ""}`;
+    if (!vzadu) el.className = "predek";
+    const r = { el, t, dotaz, hash, vzadu, od: performance.now(), zije: false, hotov: false, s: null };
+    document.body.append(el);
+    r.hlidac = setTimeout(() => {
+      if (r.zije) return;
+      if (oddelene) {
+        oddelene = false;
+        const byl = r === predek;
+        zrus(r);
+        const n = ram(t, dotaz, hash, vzadu);
+        if (byl) predek = n;
+        else if (r === soused) soused = n;
+      } else if (r === soused) {
+        vadny[t] = performance.now();
+        soused = null;
+        zrus(r);
+        rekni(predek, { mapa: "vzkaz", text: "Další čtverec teď nejde načíst, zkusím to znovu." });
+      }
+    }, oddelene ? 8e3 : 7e4);
+    return r;
+  }
+  function zrus(r) {
+    clearTimeout(r.hlidac);
+    r.zrusen = true;
+    r.el.remove();
+  }
+  const pohled = (s) => `x=${s.X}&y=${s.Y}&h=${s.h}&d=${s.dal}&p=${s.pitch}&s=${s.yaw}&c=${s.hodina}${U.has("zkouska") ? "&zkouska=1" : ""}`;
+  function rozhodni() {
+    const p = predek, s = p && p.s;
+    if (!s || !p.hotov) return;
+    const [, e, n] = STRANKA.exec(p.t + ".html").map(Number), dx = s.X - e * 1e3 - 500, dy = s.Y - n * 1e3 - 500, venku = Math.max(Math.abs(dx), Math.abs(dy)) - 500;
+    const tady = jmeno(s.X, s.Y), l = Math.hypot(s.vx, s.vy);
+    let cil = null;
+    if (venku > 0) cil = tady;
+    else {
+      const kx = Math.abs(dx) > 500 - HRANA && (l < 8 ? Math.abs(dx) > 440 : s.vx * dx > 0), ky = Math.abs(dy) > 500 - HRANA && (l < 8 ? Math.abs(dy) > 440 : s.vy * dy > 0);
+      if (kx || ky) {
+        const xx = kx && (!ky || Math.abs(dx) >= Math.abs(dy));
+        cil = `e${e + (xx ? Math.sign(dx) : 0)}_n${n + (xx ? 0 : Math.sign(dy))}`;
+      }
+    }
+    if (cil && !s.platne.includes(cil)) cil = null;
+    if (soused && !vymena) {
+      const [, a, b] = STRANKA.exec(soused.t + ".html").map(Number), dal = Math.max(Math.abs(s.X - a * 1e3 - 500), Math.abs(s.Y - b * 1e3 - 500)) - 500;
+      if (dal > 450 || venku > 0 && soused.t !== tady && dal > 60) {
+        zrus(soused);
+        soused = null;
+      }
+    }
+    if (cil && !soused && !jeden && !(vadny[cil] > performance.now() - 3e4) && (oddelene || s.klid)) {
+      soused = ram(cil, pohled(s), "", true);
+    }
+    if (soused && soused.hotov && !vymena) rekni(soused, { mapa: "sleduj", s });
+    const smi = venku > (tady === minuly ? ZPET : 0) && s.platne.includes(tady) && s.klid && !s.prace && performance.now() - posledniVymena > 700;
+    if (vymena && performance.now() - vymena.od > 9e3) {
+      if (soused) zrus(soused);
+      soused = null;
+      vymena = null;
+    }
+    if (!smi || vymena) return;
+    if (jeden) {
+      vymena = { v: s.v, od: performance.now() };
+      rekni(p, { mapa: "vyfot" });
+      return;
+    }
+    if (soused && soused.t === tady && soused.hotov) {
+      vymena = { v: s.v, od: performance.now() };
+      rekni(soused, { mapa: "ukaz", s });
+    }
+  }
+  function prepni(r) {
+    const st = predek, v = vymena;
+    vymena = null;
+    posledniVymena = performance.now();
+    minuly = st.t;
+    soused = null;
+    predek = r;
+    r.vzadu = false;
+    r.s = null;
+    r.el.className = "predek";
+    st.el.className = "stary";
+    mereni.push({ z: st.t, do: r.t, vymena_ms: Math.round(posledniVymena - v.od), chystani_ms: Math.round(r.hotovo - r.od), pohled: [st.s.X, st.s.Y, st.s.h, st.s.dal, st.s.pitch, st.s.yaw] });
+    r.el.focus();
+    rekni(r, { mapa: "predek", s: st.s });
+    rekni(st, { mapa: "konec" });
+    requestAnimationFrame(() => {
+      st.el.style.opacity = 0;
+    });
+    setTimeout(() => zrus(st), 260);
+  }
+  addEventListener("message", (e) => {
+    const z = e.data || {}, r = [predek, soused].find((q) => q && q.el.contentWindow === e.source);
+    if (!r || !z.mapa) return;
+    if (z.mapa === "ziju") {
+      r.zije = true;
+      clearTimeout(r.hlidac);
+    } else if (z.mapa === "cmd") cmd = z.drzi ? performance.now() : 0;
+    else if (z.mapa === "uloz") {
+      try {
+        z.v === null ? localStorage.removeItem(z.k) : localStorage.setItem(z.k, z.v);
+      } catch {
+      }
+    } else if (z.mapa === "hotov") {
+      r.hotov = true;
+      r.hotovo = performance.now();
+      if (z.titul) document.title = z.titul;
+      if (r === predek) r.el.focus();
+      const k = document.getElementById("stop");
+      if (k && r === predek) {
+        rekni(r, { mapa: "predek", s: r.zdedil });
+        setTimeout(() => {
+          k.style.opacity = 0;
+          setTimeout(() => {
+            URL.revokeObjectURL(k.src);
+            k.remove();
+          }, 260);
+        }, 250);
+        mereni.push({ z: minuly, do: r.t, vymena_ms: Math.round(performance.now() - r.od), jeden: true });
+      }
+    } else if (z.mapa === "stav" && r === predek) {
+      r.s = z.s;
+      if (vymena && !jeden && (z.s.v !== vymena.v || z.s.prace)) vymena.stare = true;
+      if (z.s.klid && performance.now() - url > 700 && r.adr !== z.s.v) {
+        url = performance.now();
+        r.adr = z.s.v;
+        const s = z.s, q = new URLSearchParams({ x: s.X.toFixed(2), y: s.Y.toFixed(2), h: s.h.toFixed(2), d: s.dal.toFixed(1), p: s.pitch.toFixed(4), s: s.yaw.toFixed(4), c: s.hodina.toFixed(2) });
+        if (U.has("zkouska")) q.set("zkouska", "1");
+        history.replaceState(PAST, "", poslAdr = `/stranky/${r.t}.html?${q}${s.odk ? "#" + s.odk : ""}`);
+      }
+      rozhodni();
+    } else if (z.mapa === "nakresleno" && r === soused && vymena) {
+      if (vymena.stare || z.v !== vymena.v) {
+        vymena = null;
+        rozhodni();
+      } else prepni(r);
+    } else if (z.mapa === "fotka" && r === predek && vymena) {
+      const s = r.s, t = jmeno(s.X, s.Y), i = document.createElement("img");
+      i.id = "stop";
+      i.src = URL.createObjectURL(z.obraz);
+      i.onload = () => {
+        minuly = r.t;
+        vymena = null;
+        posledniVymena = performance.now();
+        rekni(r, { mapa: "konec" });
+        zrus(r);
+        predek = ram(t, pohled(s) + "&jeden=1", "", false);
+        predek.zdedil = s;
+      };
+      document.body.append(i);
+    }
+  });
+  let cmd = 0;
+  const PAST = { past: 1 };
+  if (!(history.state && history.state.past)) {
+    history.replaceState({ past: 0 }, "");
+    history.pushState(PAST, "");
+  }
+  addEventListener("popstate", (e) => {
+    if (!e.state || e.state.past !== 0) return;
+    if (cmd && performance.now() - cmd < 6e4) {
+      history.pushState(PAST, "", poslAdr || location.href);
+      rekni(predek, { mapa: "sipka", key: "ArrowLeft" });
+    } else history.back();
+  });
+  addEventListener("keydown", (e) => {
+    if (e.metaKey && /^Arrow/.test(e.key)) {
+      e.preventDefault();
+      rekni(predek, { mapa: "sipka", key: e.key, opak: e.repeat });
+    }
+  });
+  addEventListener("focus", () => {
+    if (predek) predek.el.focus();
+  });
+  window.__OBAL__ = { get predek() {
+    return predek;
+  }, get soused() {
+    return soused;
+  }, get vymena() {
+    return vymena;
+  } };
+  const d = new URLSearchParams(location.search);
+  predek = ram(STRANKA.exec(location.pathname)[0].slice(0, -5), d.toString(), location.hash, false);
+  addEventListener("hashchange", () => location.reload());
+})();</script></body></html>

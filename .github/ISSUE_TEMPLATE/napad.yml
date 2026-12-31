@@ -1,0 +1,20 @@
+name: Nápad, dotaz nebo problém / Idea, question or problem
+description: Chybu v mapě nahlas přímo v programu. / Report map errors in the program.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Příspěvek je veřejný. Nepiš sem osobní údaje a nedávej sem fotky, ty posílej z programu.
+        This post is public. No personal data and no photos here, please send photos from the program.
+  - type: dropdown
+    id: druh
+    attributes:
+      label: O co jde / What is it about
+      options: [Nápad / Idea, Zdroj dat / Data source, Dotaz / Question, Program nefunguje / The program does not work]
+    validations: { required: true }
+  - type: textarea
+    id: popis
+    attributes:
+      label: Popis / Description
+      description: Když program nefunguje, napiš počítač, systém a prohlížeč. / If the program does not work, add your computer, system and browser.
+    validations: { required: true }

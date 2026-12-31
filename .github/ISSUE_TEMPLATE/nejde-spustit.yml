@@ -1,0 +1,37 @@
+name: Program nejde spustit / The program does not start
+description: Mac i Windows. / Mac and Windows.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Příspěvek uvidí každý.** Nepiš sem jméno, e-mail ani jiné osobní údaje. Než přidáš snímek, ořízni z něj jméno účtu, cesty ke složkám a cizí okna.
+        **Everyone can see this post.** Leave out names, e-mails and other personal data. Before you add a screenshot, crop out your account name, folder paths and other windows.
+  - type: dropdown
+    id: system
+    attributes:
+      label: Systém / System
+      options: [Windows 11, Windows 10, Windows 11 ARM, Mac Apple (M1 a novější / and newer), Mac Intel, Nevím / I don't know]
+    validations: { required: true }
+  - type: input
+    id: verze
+    attributes:
+      label: Verze systému / System version
+      description: "Windows: stiskni Windows+R, napiš winver a potvrď. / Windows: press Windows+R, type winver and confirm. Mac: nabídka Apple, O tomto Macu / About This Mac."
+      placeholder: "11 25H2"
+  - type: input
+    id: grafika
+    attributes:
+      label: Grafika a prohlížeč / Graphics and browser
+      description: "Windows: Správce úloh, Výkon, GPU. / Task Manager, Performance, GPU."
+      placeholder: "Intel Iris Xe, Chrome"
+  - type: textarea
+    id: co
+    attributes:
+      label: Co se ukázalo / What you saw
+      description: Přesný text hlášky, nebo že se nestalo nic. / The exact message, or that nothing happened.
+    validations: { required: true }
+  - type: textarea
+    id: snimek
+    attributes:
+      label: Snímek obrazovky / Screenshot
+      description: Přetáhni ho sem. Nemusíš. / Drag it here. Optional.

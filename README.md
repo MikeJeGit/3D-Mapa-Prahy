@@ -79,7 +79,7 @@ Zatím žádná, najdi první. Neznamená to, že je mapa bez chyb.
 ### Na co čekáme
 
 - **Ředitelství silnic a dálnic.** Žádost podle zákona 106/1999 Sb. o data dopravních značek na dálnicích a silnicích I. třídy v Praze. Doručeno 31. 12. 2026. Odpověď má přijít do 15. 1. 2027. Úřad může lhůtu prodloužit nejvýš o 10 dní.
-- **Technická správa komunikací hl. m. Prahy.** Žádost podle zákona 106/1999 Sb. o výpis dopravních značek na pražských ulicích. Dodáno datovou schránkou 31. 12. 2026. Odpověď čekáme nejdřív 15. 1. 2027.
+- **Technická správa komunikací hl. m. Prahy.** Žádost podle zákona 106/1999 Sb. o výpis dopravních značek na pražských ulicích. Dodáno datovou schránkou 31. 12. 2026. Odpověď má přijít nejpozději 15. 1. 2027.
 - **Přijímač signálu letadel.** Už je objednaný a měl by přijít 5. 1. 2027. Umístíme ho v Praze a mapa pak ukáže letadla živě tam, kde zrovna opravdu letí.
 
 ### Na čem děláme

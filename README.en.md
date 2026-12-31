@@ -79,7 +79,7 @@ None yet, find the first one. That does not mean the map is free of errors.
 ### What we are waiting for
 
 - **Road and Motorway Directorate.** Freedom of information request for traffic sign data on motorways and class I roads in Prague. Delivered on 31 December 2026. Reply due by 15 January 2027. The authority may extend the deadline by up to 10 days.
-- **Technical Road Administration of Prague.** Freedom of information request for an export of traffic signs on Prague streets. Sent to its official data box on 31 December 2026. We expect a reply on 15 January 2027 at the earliest.
+- **Technical Road Administration of Prague.** Freedom of information request for an export of traffic signs on Prague streets. Sent to its official data box on 31 December 2026. Reply due by 15 January 2027 at the latest.
 - **An aircraft signal receiver.** It is ordered and should arrive on 5 January 2027. We'll set it up in Prague, and the map will then show planes live, right where they are flying.
 
 ### What we are working on

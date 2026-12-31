@@ -21,7 +21,7 @@ Windows je zkušební verze, na Windows ji zkoušíš mezi prvními. Když nejde
 **Mapa vychází po částech.** Ke stažení je teď 12 km²: Staré Město, Nové Město (část), Malá Strana, Hradčany, Vinohrady (část), Karlín (část), Smíchov (část), Žižkov (část). Připravujeme: Bubeneč, Vyšehrad, Holešovice, Střešovice, Nusle, Vršovice, Dejvice, Podolí, Troja, Radlice a dalších 93 částí Prahy. Nové části ti program nabídne sám, znovu ho stahovat nemusíš.
 
 
-Program má pár megabajtů, mapu si stáhne sám podle toho, co si vybereš. Napoprvé tě před ním počítač varuje, protože není podepsaný. [Jak ho pustit](#první-spuštění)
+Program má pár megabajtů, mapu si stáhne sám podle toho, co si vybereš. Program pro Mac je podepsaný a zkontrolovaný Applem. Windows tě napoprvé varuje, tam podepsaný zatím není. [Jak ho pustit](#první-spuštění)
 
 ## Našel jsi chybu? Zakresli ji
 
@@ -117,7 +117,7 @@ Nemáš výkonný komp? Na webu už jsou dvě podobné mapy, stačí je otevří
 
 ## První spuštění
 
-**Mac:** rozbal zip a poklepej na 3D Mapa Prahy. Mac ho napoprvé odmítne. Otevři Nastavení systému, Soukromí a zabezpečení, sjeď dolů a klikni na Přesto otevřít. Stačí to jednou.
+**Mac:** rozbal zip a poklepej na 3D Mapa Prahy. Mac se napoprvé zeptá, jestli ho chceš otevřít, protože je stažený z internetu. Klikni na Otevřít.
 
 **Windows:** poklepej na stažený soubor. Když se ukáže varování, klikni na Další informace a pak Přesto spustit. Firemní počítač to může zakázat. Program jsme zatím zkoušeli jen na strojích GitHubu. Když nepůjde, [napiš nám, co se stalo](../../issues/new?template=nejde-spustit.yml).
 

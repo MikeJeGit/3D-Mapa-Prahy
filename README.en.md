@@ -21,7 +21,7 @@ The Windows version is a trial, you are among the first to try it. If it does no
 **The map comes out in parts.** Available now, 12 km²: Staré Město, Nové Město (partly), Malá Strana, Hradčany, Vinohrady (partly), Karlín (partly), Smíchov (partly), Žižkov (partly). Coming: Bubeneč, Vyšehrad, Holešovice, Střešovice, Nusle, Vršovice, Dejvice, Podolí, Troja, Radlice and 93 more parts of Prague. The program offers new parts by itself, you do not need to download it again.
 
 
-The program is a few megabytes, it downloads the parts of the map you pick. Your computer will warn you the first time, because the program is not signed. [How to open it](#first-start)
+The program is a few megabytes, it downloads the parts of the map you pick. The Mac version is signed and checked by Apple. Windows will warn you the first time, because that version is not signed yet. [How to open it](#first-start)
 
 ## Found an error? Draw it
 
@@ -119,7 +119,7 @@ No powerful computer? There are already two similar maps on the web, just open t
 
 ## First start
 
-**Mac:** unzip the file and double-click 3D Mapa Prahy. Your Mac will refuse it the first time. Open System Settings, Privacy & Security, scroll down and click Open Anyway. You only do this once.
+**Mac:** unzip the file and double-click 3D Mapa Prahy. The first time, your Mac asks whether you want to open it, because it was downloaded from the internet. Click Open.
 
 **Windows:** double-click the downloaded file. If a warning appears, click More info, then Run anyway. A work computer may block it. So far we have only tried it on GitHub's machines. If it does not work, [tell us what happened](../../issues/new?template=nejde-spustit.yml).
 

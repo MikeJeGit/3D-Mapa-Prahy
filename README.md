@@ -37,7 +37,7 @@ Jde to rovnou k nám, bez účtu. Bez internetu hlášení počká a odejde samo
 
 ## Jak na tom mapa je
 
-Stav k 31. 12. 2026. Stejný seznam ukazuje program přímo v mapě pod tlačítkem Co se děje.
+Stav k 31. 12. 2026. Seznam ukazuje i program přímo v mapě pod tlačítkem Co se děje, doplňuje se s novou verzí.
 
 ### Nahlášené chyby
 
@@ -49,14 +49,28 @@ Zatím žádná, najdi první. Neznamená to, že je mapa bez chyb.
 - Některé zbořené domy v mapě pořád stojí, třeba CETIN na Žižkově, haly Avie v Letňanech nebo cukrovar v Modřanech. Výjimečně stojí dům i přes koleje.
 - Některé domy postavené po roce 2020 chybí a je tam holá zem nebo staveniště, třeba nádraží Bubny nebo škola v Šeberově.
 - Na několika mostech stojí na konci zeď nebo zábradlí přes silnici či chodník a svahy pod nimi jsou zmačkané.
+- Jiráskův most končí na smíchovské straně blokem nad silnicí a vozovka na něj nenavazuje.
+- Železniční most u ulice Na Slupi je jen rám položený na trati, koleje vedou skrz něj a chybí podjezd pro ulici.
+- Některé mosty a nájezdy na rychlostních silnicích leží na zemi jako deska a silnice pod nimi není níž.
 - Rozdělené silnice mají místy přerušený střední pás a chybí jim svodidla. Pod některými mosty je místo vozovky dlažba.
+- Na Hlávkově mostě a u Těšnova se tramvajové koleje ztrácejí v silnici, zídky jsou přerušené a přes vozovku leží kusy trávníku.
+- Na nábřeží u Pobřežní ulice v Karlíně končí silnice v trávníku.
+- Na Malostranském náměstí jsou potrhané obrubníky a ostrůvky a dlažba parkoviště končí zubatým okrajem.
 - Zeleň, pole a půda na sebe tvrdě narážejí a na hranách kilometrových čtverců skáče odstín.
+- Na hranách čtverců je místy i dlouhá rovná tmavá čára, třeba na Novém Městě a v Libuši.
+- Dvory a zahrady mají místo skutečných cest a zeleně fleky hlíny, trávy a dlažby, hlavně na Malé Straně, u Hradu a na Novém Městě.
+- Zámecké schody jsou hladká plocha bez stupňů. Chybí i další schody a část opěrných zdí.
 - Na letišti chybí dráhy, čáry i letadla, je tam jen plocha.
 - Chybí přechody pro chodce, šipky a stopčáry, lavičky, přístřešky zastávek a vstupy do metra.
 - Na křižovatce Vodičkovy a Jindřišské chybí oblouky tramvajových kolejí. Chybí i část menších mostů a vjezdů.
 - Velké haly a obchodní centra jsou zjednodušené a mají flekaté střechy.
-- Přístřešky nad čerpacími stanicemi se místy kreslí jako plná hala přes příjezd.
+- Kostel u ulice Na Slupi má špatně poskládanou střechu: komín na hřebeni, zapadlé vikýře a kus římsy ve vzduchu.
+- Přístřešky nad čerpacími stanicemi a některé haly se kreslí přes příjezdovou cestu.
 - Koruny některých stromů zasahují do silnice.
+- Auta a autobusy někdy projíždějí skrz sebe, místo aby na sebe počkaly.
+- Tramvajové smyčky na konečných jsou zjednodušené a neodpovídají skutečnosti.
+- Hřiště nemají zábradlí a vypadají jinak než ve skutečnosti. Protihlukové stěny místy na nic nenavazují.
+- Na Vltavě chybí kotvící lodě, mola a šlapadla.
 - Za hranicí Prahy je krajina jen hrubá a bez domů.
 - Okna, barvy fasád, typy lamp, zahrady a lidé jsou z velké části odhad.
 - Úplná data o dopravních značkách nemáme, vyžádali jsme si je od správců silnic.

@@ -37,7 +37,7 @@ It goes straight to us, no account needed. Without internet the report waits and
 
 ## Where the map stands
 
-As of 31 December 2026. The program shows the same list in the map under What's going on.
+As of 31 December 2026. The program also shows the list in the map under What's going on. It is updated with each new version.
 
 ### Reported errors
 
@@ -49,14 +49,28 @@ None yet, find the first one. That does not mean the map is free of errors.
 - Some demolished buildings still stand in the map, such as CETIN in Žižkov, the Avia halls in Letňany or the sugar factory in Modřany. A few even stand across tram tracks.
 - Some buildings finished after 2020 are missing and there is bare ground or a building site instead, such as the Bubny station or the school in Šeberov.
 - On a few bridges a wall or railing stands across the road or pavement at the end, and the slopes below are crumpled.
+- On the Smíchov side Jirásek Bridge ends in a block above the road and the roadway does not connect to it.
+- The railway bridge near Na Slupi is just a frame lying on the line, the tracks run through it and the underpass for the street is missing.
+- Some bridges and slip roads on fast roads lie flat on the ground like a slab and the road below is not lower.
 - Dual carriageways have gaps in the central reservation and no crash barriers. Under some bridges there is paving instead of a road.
+- On Hlávka Bridge and at Těšnov the tram tracks vanish into the road, low walls are broken and patches of grass lie across the roadway.
+- On the embankment near Pobřežní street in Karlín the road ends in the grass.
+- On Malostranské náměstí the kerbs and islands are torn and the car park paving ends in a jagged edge.
 - Greenery, fields and soil meet in hard edges, and the shade jumps at the borders of the kilometre squares.
+- In places there is also a long straight dark line along the border of a square, for example in Nové Město and Libuš.
+- Courtyards and gardens show patches of soil, grass and paving instead of real paths and greenery, mainly in Malá Strana, near the Castle and in Nové Město.
+- The Castle Steps are a smooth surface without steps. Other steps and some retaining walls are missing too.
 - The airport has no runways, lines or aircraft yet, only the surface.
 - Pedestrian crossings, arrows and stop lines, benches, stop shelters and metro entrances are missing.
 - The curved tram tracks at the Vodičkova and Jindřišská junction are missing, and so are some smaller bridges and driveways.
 - Large halls and shopping centres are simplified and have blotchy roofs.
-- Canopies over petrol stations are sometimes drawn as a solid hall across the driveway.
+- The church near Na Slupi has a badly assembled roof: a chimney on the ridge, sunken dormers and a piece of cornice in mid-air.
+- Canopies over petrol stations and some halls are drawn across the driveway.
 - Some tree crowns reach into the road.
+- Cars and buses sometimes drive through each other instead of waiting.
+- Tram loops at the termini are simplified and do not match reality.
+- Playgrounds and pitches have no railings and look different from reality. Noise barriers sometimes connect to nothing.
+- Moored boats, jetties and pedal boats are missing on the Vltava.
 - Beyond the city limits the landscape is only rough and has no buildings.
 - Windows, facade colours, lamp types, gardens and people are largely estimated.
 - We do not have complete data on traffic signs, we have requested it from the road administrators.

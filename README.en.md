@@ -18,7 +18,7 @@ Prague in 3D, house by house. We are starting with the city centre and adding mo
 
 The Windows version is a trial, you are among the first to try it. If it does not start, [tell us in Issues](../../issues/new?template=nejde-spustit.yml).
 
-**The map comes out in parts.** Available now, 438 km²: Staré Město, Nové Město, Malá Strana, Hradčany, Vinohrady, Bubeneč, Karlín, Vyšehrad, Holešovice, Smíchov and 97 more parts of Prague. Coming: Sedlec, Lhotka, Hodkovičky, Libuš. The program offers new parts by itself, you do not need to download it again.
+**The map comes out in parts.** Available now, 449 km²: Staré Město, Nové Město, Malá Strana, Hradčany, Vinohrady, Bubeneč, Karlín, Vyšehrad, Holešovice, Smíchov and 98 more parts of Prague. Coming: Sedlec, Hodkovičky, Libuš. The program offers new parts by itself, you do not need to download it again.
 
 
 The program is a few megabytes, it downloads the parts of the map you pick. The Mac version is signed and checked by Apple. Windows will warn you the first time, because that version is not signed yet. [How to open it](#first-start)

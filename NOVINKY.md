@@ -16,7 +16,7 @@
 - V noci verze 0.2: najdeš svůj dům podle adresy, stáhneš všechno jedním tlačítkem a zakreslená chyba se pošle sama.
 - Požádali jsme správce silnic o data dopravních značek.
 
-![Karlův most a Pražský hrad v 3D mapě Prahy](novinky/obr/2026-12-31.jpg)
+![Karlův most a Pražský hrad v 3D mapě Prahy](novinky/obr/2026-12-31-most.jpg)
 
 ## Na čem teď pracuje náš tým umělé inteligence
 
@@ -32,3 +32,5 @@
 ## Co bude dál
 
 Nová verze celé mapy, aplikace pro iPhone a Mac, letadla živě nad Prahou a dopravní značky.
+
+Obrázky jsou přímo z mapy. Data © IPR Praha a ČÚZK, CC BY 4.0, upraveno.

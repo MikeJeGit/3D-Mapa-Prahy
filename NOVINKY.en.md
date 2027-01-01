@@ -16,7 +16,7 @@
 - At night version 0.2: find your house by its address, download everything with one button, and an error you draw sends itself.
 - We asked the road administrators for data on traffic signs.
 
-![Charles Bridge and Prague Castle in the 3D map of Prague](novinky/obr/2026-12-31.jpg)
+![Charles Bridge and Prague Castle in the 3D map of Prague](novinky/obr/2026-12-31-most.jpg)
 
 ## What our artificial intelligence team is working on
 
@@ -32,3 +32,5 @@
 ## What comes next
 
 A new version of the whole map, an app for iPhone and Mac, planes live over Prague and traffic signs.
+
+Pictures come straight from the map. Data © IPR Praha and ČÚZK, CC BY 4.0, modified.

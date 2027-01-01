@@ -1,3 +1,5 @@
+<img src="gify/ikona.png" width="96" height="96" alt="3D map of Prague icon">
+
 # 3D map of Prague
 
 Prague in 3D, house by house. We are starting with the city centre and adding more parts step by step. Download a neighbourhood, open it in your browser, and from then on it runs from your own computer, even offline. It is free and needs no account.

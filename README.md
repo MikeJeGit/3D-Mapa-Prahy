@@ -1,3 +1,5 @@
+<img src="gify/ikona.png" width="96" height="96" alt="Ikona 3D mapy Prahy">
+
 # 3D mapa Prahy
 
 Praha ve 3D, dům po domu. Začínáme středem města a další části postupně přidáváme. Stáhneš si čtvrť, otevřeš ji v prohlížeči a pak jede z tvého počítače i bez internetu. Je to zdarma a bez účtu.

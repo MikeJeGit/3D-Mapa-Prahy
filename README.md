@@ -25,6 +25,24 @@ Windows je zkušební verze, na Windows ji zkoušíš mezi prvními. Když nejde
 
 Program má pár megabajtů, mapu si stáhne sám podle toho, co si vybereš. Program pro Mac je podepsaný a zkontrolovaný Applem. Windows tě napoprvé varuje, tam podepsaný zatím není. [Jak ho pustit](#první-spuštění)
 
+<!-- novinky:start -->
+## Novinky
+
+**1. ledna 2027: přes tři čtvrtiny Prahy**
+
+- Ke stažení je 459 km² mapy a 109 částí města. Večer předtím to bylo 335 km².
+- Nově třeba Háje, Modřany, Malá Chuchle, Horní Měcholupy, Kamýk, Lhotka a Libuš.
+- Začali jsme počítat novou verzi celé mapy.
+
+**31. prosince 2026: spuštění**
+
+- Odpoledne vyšla verze 0.1 se středem města, pro Mac i Windows.
+- V noci verze 0.2: najdeš svůj dům podle adresy, stáhneš všechno jedním tlačítkem a zakreslená chyba se pošle sama.
+- Požádali jsme správce silnic o data dopravních značek.
+
+[Všechny novinky a obrázky](NOVINKY.md) · [praha.games](https://praha.games/novinky)
+<!-- novinky:konec -->
+
 ## Co je nového ve verzi 0.2
 
 - **Najdi svůj dům.** Klikni v mapě na červenou ceduli s názvem ulice a napiš adresu. Mapa tam přeletí, překlepy nevadí. Hledá to náš [našeptávač adres](https://github.com/MikeJeGit/naseptavac-adres) přímo u tebe v počítači.
@@ -91,20 +109,26 @@ Zatím žádná. Najdi první!
 - **Technická správa komunikací hl. m. Prahy.** Žádost podle zákona 106/1999 Sb. o výpis dopravních značek na pražských ulicích. Dodáno datovou schránkou 31. 12. 2026. Odpověď má přijít nejpozději 15. 1. 2027.
 - **Přijímač signálu letadel.** Už je objednaný a měl by přijít 5. 1. 2027. Umístíme ho v Praze a mapa pak ukáže letadla živě tam, kde zrovna opravdu letí.
 
-### Na čem děláme
+<!-- pracuje:start -->
+### Na čem teď pracuje náš tým umělé inteligence
 
-- Zbořené domy pryč, nové domy přidat. *(děláme na tom)*
-- Stromy, které zasahují do silnice. *(děláme na tom)*
-- Podrobnější voda: potoky, rybníky, fontány a bazény. *(data máme, v mapě ještě není)*
-- Stálé radary na měření rychlosti. *(data máme, v mapě ještě není)*
-- Plynulý přejezd mezi částmi města. *(hotové)*
-- Úsporný režim. Když se mapou nehýbe, skoro nic nepočítá. *(hotové)*
+- **Kontrola Prahy po čtvercích.** Procházíme město kilometr po kilometru a porovnáváme ho s leteckými snímky.
+- **Zbourané a nové domy.** Přes 4 800 zbouraných domů z mapy zmizí a nové přibudou.
+- **Auta, která v Česku opravdu jezdí.** Nejprodávanější modely a barvy ve stejném poměru jako v registru vozidel.
+- **Vlaky a lodě,** které znáš z Prahy.
+- **Kruhové objezdy.** Prověřili jsme všech 157. Na pěti jezdily autobusy v protisměru, to opravujeme.
+- **Cyklopruhy** podle městských dat.
+- **Lidé.** Hezčí postavy, oblečení podle ročního období a míň davů.
+- **Letenský metronom** se rozhýbe.
 
 ### Co bude dál
+
+Nová verze celé mapy, aplikace pro iPhone a Mac, letadla živě nad Prahou a dopravní značky.
 
 Mapou to nekončí. Chystáme další projekty, které na ní budou stát, takže každá opravená chyba pomůže i jim.
 
 A kdo nám s mapou pomůže, ať už opravou chyb nebo dobrým zdrojem dat, toho určitě odměníme. Schovej si číslo hlášení, podle něj poznáme, že jsi to byl ty.
+<!-- pracuje:konec -->
 
 ## Jak to vypadá
 

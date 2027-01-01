@@ -18,7 +18,7 @@ Praha ve 3D, dům po domu. Začínáme středem města a další části postupn
 
 Windows je zkušební verze, na Windows ji zkoušíš mezi prvními. Když nejde spustit, [napiš nám to do Issues](../../issues/new?template=nejde-spustit.yml).
 
-**Mapa vychází po částech.** Ke stažení je teď 449 km²: Staré Město, Nové Město, Malá Strana, Hradčany, Vinohrady, Bubeneč, Karlín, Vyšehrad, Holešovice, Smíchov a dalších 98 částí Prahy. Připravujeme: Sedlec, Hodkovičky, Libuš. Nové části ti program nabídne sám, znovu ho stahovat nemusíš.
+**Mapa vychází po částech.** Ke stažení je teď 459 km²: Staré Město, Nové Město, Malá Strana, Hradčany, Vinohrady, Bubeneč, Karlín, Vyšehrad, Holešovice, Smíchov a dalších 99 částí Prahy. Připravujeme: Sedlec, Hodkovičky. Nové části ti program nabídne sám, znovu ho stahovat nemusíš.
 
 
 Program má pár megabajtů, mapu si stáhne sám podle toho, co si vybereš. Program pro Mac je podepsaný a zkontrolovaný Applem. Windows tě napoprvé varuje, tam podepsaný zatím není. [Jak ho pustit](#první-spuštění)

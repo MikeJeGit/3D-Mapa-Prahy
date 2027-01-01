@@ -43,12 +43,15 @@ The program is a few megabytes, it downloads the parts of the map you pick. The 
 [All news and pictures](NOVINKY.en.md) · [praha.games](https://praha.games/en/news)
 <!-- novinky:konec -->
 
-## What is new in version 0.2
+## What is new in version 0.3
 
+- **Crossing from one part of the city to another no longer stops the map.** You keep moving smoothly.
+- **No report gets lost.** If you draw several errors in a row, they send themselves at least 5 seconds apart.
+- **You have an identifier.** Eight digits in My reports tell us which reports come from one person. Do not show them to anyone.
+- **The map tells you when it got fixes** or when a new version of the program is out.
 - **Find your house.** Click the red street sign in the map and type an address. The map flies there, typos are fine. The search is our own [address autocomplete](https://github.com/MikeJeGit/naseptavac-adres) and runs right on your computer.
-- **Download everything with one button.** If you stop it, it picks up where it left off.
-- **Errors send themselves.** Once you finish drawing, it goes out. You can add a photo right in the map and take a report back.
-- **Windows can be closed now.** With the cross, a second click or Esc.
+
+Older changes are in the [changelog](program/CHANGELOG.md).
 
 ## Found an error? Draw it
 
@@ -142,7 +145,7 @@ The animations come straight from the map. Data: © IPR Praha, ČÚZK, ROPID (CC
 
 ## What you need
 
-- A Mac or Windows and a browser from recent years. We test in Chrome.
+- A Mac or Windows and a browser from recent years. We test in Chrome. The map can freeze in Opera, so the program opens it in Chrome, Edge or Safari when you have one.
 - Decent graphics. A weaker computer starts in saving mode by itself, but we have not measured it on slow laptops yet.
 - Disk space for what you download. You see the size first.
 
@@ -158,7 +161,7 @@ No powerful computer? There are already two similar maps on the web, just open t
 
 ## Privacy
 
-The map runs only on your computer and collects nothing about you. We only get an error report or a photo. An error you draw in the map sends itself once you finish drawing. You can take it back and then we delete it too. We do not store your IP address with it.
+The map runs only on your computer. We only get an error report or a photo, and with it your identifier: eight random digits and a fingerprint. It contains no name or email. An error you draw in the map sends itself once you finish drawing. You can take it back and then we delete it too. We do not store your IP address with it.
 
 The data is in `~/Library/Application Support/3D-Mapa-Prahy` on a Mac and in `%LocalAppData%\3D-Mapa-Prahy` on Windows. Delete that folder and the program and everything is gone.
 

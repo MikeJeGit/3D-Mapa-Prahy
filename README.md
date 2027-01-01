@@ -43,12 +43,15 @@ Program má pár megabajtů, mapu si stáhne sám podle toho, co si vybereš. Pr
 [Všechny novinky a obrázky](NOVINKY.md) · [praha.games](https://praha.games/novinky)
 <!-- novinky:konec -->
 
-## Co je nového ve verzi 0.2
+## Co je nového ve verzi 0.3
 
+- **Přejezd mezi čtvrtěmi už mapu nezastaví.** Jedeš plynule dál.
+- **Žádné hlášení se neztratí.** Když nakreslíš víc chyb za sebou, odejdou samy, aspoň 5 vteřin po sobě.
+- **Máš svůj identifikátor.** Osm číslic najdeš v Moje hlášení. Podle nich poznáme, že jsou hlášení od jednoho člověka. Nikomu je neukazuj.
+- **Mapa sama řekne, že má opravy** nebo že vyšla nová verze programu.
 - **Najdi svůj dům.** Klikni v mapě na červenou ceduli s názvem ulice a napiš adresu. Mapa tam přeletí, překlepy nevadí. Hledá to náš [našeptávač adres](https://github.com/MikeJeGit/naseptavac-adres) přímo u tebe v počítači.
-- **Stáhni všechno jedním tlačítkem.** Když to přerušíš, příště to naváže.
-- **Chyba se pošle sama.** Jak ji dokreslíš, odejde. Fotku přidáš rovnou v mapě a hlášení jde vzít zpět.
-- **Okna už jdou zavřít.** Křížkem, druhým kliknutím i klávesou Esc.
+
+Co přinesly starší verze, je v [seznamu změn](program/CHANGELOG.md).
 
 ## Našel jsi chybu? Zakresli ji
 
@@ -142,7 +145,7 @@ Animace jsou přímo z mapy. Data: © IPR Praha, ČÚZK, ROPID (CC BY 4.0), Hlav
 
 ## Co potřebuješ
 
-- Mac nebo Windows a prohlížeč z posledních let. My to zkoušíme v Chromu.
+- Mac nebo Windows a prohlížeč z posledních let. My to zkoušíme v Chromu. V Opeře může mapa zamrznout, program ji proto otevře v Chromu, Edge nebo Safari, když je máš.
 - Slušnou grafiku. Slabší počítač začne sám v úsporném režimu, na slabých noteboocích jsme ho ale ještě neměřili.
 - Místo na disku podle toho, co si stáhneš. Velikost vidíš předem.
 
@@ -156,7 +159,7 @@ Nemáš výkonný komp? Na webu už jsou dvě podobné mapy, stačí je otevří
 
 ## Soukromí
 
-Mapa běží jen u tebe v počítači a nic o tobě nesbírá. K nám se dostane jen nahlášená chyba nebo fotka. Chyba, kterou v mapě zakreslíš, se pošle sama, jak dokreslíš. Jde vzít zpět a pak ji smažeme i u nás. IP adresu k tomu neukládáme.
+Mapa běží jen u tebe v počítači. K nám se dostane jen nahlášená chyba nebo fotka a s ní tvůj identifikátor: osm náhodných číslic a jejich otisk. Jméno ani mail v něm nejsou. Chyba, kterou v mapě zakreslíš, se pošle sama, jak dokreslíš. Jde vzít zpět a pak ji smažeme i u nás. IP adresu k tomu neukládáme.
 
 Data leží na Macu v `~/Library/Application Support/3D-Mapa-Prahy`, ve Windows v `%LocalAppData%\3D-Mapa-Prahy`. Smaž tu složku i program a je pryč všechno.
 

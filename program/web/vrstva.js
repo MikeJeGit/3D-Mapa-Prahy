@@ -14,9 +14,10 @@
   };
   const jaz = () => document.documentElement.lang === "en" ? "en" : "cs";
   const T = {
-    cs: { deje: "Co se děje", zal: ["O čem víme", "Na co čekáme", "Na čem děláme"], zavri: "Zavřít", znacky: "Ukazovat chyby v mapě", kde: "Ukázat v mapě", taky: "Potvrdit chybu", diky: "Díky, máme to", odeslano: "Odesláno.", vic: (n) => `Potvrdilo ${n} lidí`, chyby: "Nahlášené chyby", zadna: "Zatím žádná. Najdi první!", ostatni: "Víme i o tomhle", do: "Odpověď má přijít do", k: "Stav k", nic: "Nestáhlo se to. Zkusíme to za chvíli znovu.", prehled: "Přehled", moje: "Moje hlášení", nova: "Je to něco jiného? Zakresli to.", slaby: "Hodně se ti to trhá, co? Na webu jsou dvě podobné mapy, ty pojedou líp:", radi: "Jmenují se stejně, ale každou dělá někdo jiný. Máme je rádi obě :)", stavy: { nahlaseno: "Nahlášeno", vime: "Víme o tom", opravujeme: "Opravujeme", opraveno: "Opravené ve verzi" }, prace: { hotovo: "Hotové", pripraveno: "Data máme, v mapě ještě není", delame: "Děláme na tom" } },
-    en: { deje: "What's going on", zal: ["Known issues", "Waiting for", "Working on"], zavri: "Close", znacky: "Show errors on the map", kde: "Show on the map", taky: "Confirm error", diky: "Thanks, noted", odeslano: "Sent.", vic: (n) => `Confirmed by ${n} people`, chyby: "Reported errors", zadna: "None yet. Find the first one!", ostatni: "We know about this too", do: "Reply due by", k: "Status as of", nic: "This did not download. We will try again in a while.", prehled: "Overview", moje: "My reports", nova: "Something else? Draw it.", slaby: "Pretty choppy, right? There are two similar maps on the web that will run better:", radi: "They share a name, but different people make them. We love them both :)", stavy: { nahlaseno: "Reported", vime: "We know", opravujeme: "Being fixed", opraveno: "Fixed in version" }, prace: { hotovo: "Done", pripraveno: "Data ready, not in the map yet", delame: "In progress" } }
+    cs: { deje: "Co se děje", zal: ["O čem víme", "Na co čekáme", "Na čem děláme"], zavri: "Zavřít", znacky: "Ukazovat chyby v mapě", kde: "Ukázat v mapě", taky: "Potvrdit chybu", diky: "Díky, máme to", odeslano: "Odesláno.", vic: (n) => `Potvrdilo ${n} lidí`, chyby: "Nahlášené chyby", zadna: "Zatím žádná. Najdi první!", ostatni: "Víme i o tomto", do: "Odpověď má přijít do", k: "Stav k", nic: "Nestáhlo se to. Zkusíme to za chvíli znovu.", prehled: "Přehled", moje: "Moje hlášení", nova: "Je to něco jiného? Zakresli to.", oprava: (n, b) => `Máme opravenou mapu (${n} km², ${b}).`, aktOdkaz: "Aktualizovat v přehledu", novaVerze: (v) => `Je venku nová verze ${v}.`, stahnoutVerzi: "Stáhnout novou verzi", slaby: "Hodně se ti to trhá, co? Na webu jsou dvě podobné mapy, ty pojedou líp:", radi: "Jmenují se stejně, ale každou dělá někdo jiný. Máme je rádi obě :)", stavy: { nahlaseno: "Nahlášeno", vime: "Víme o tom", opravujeme: "Opravujeme", opraveno: "Opravené ve verzi" }, prace: { hotovo: "Hotové", pripraveno: "Data máme, v mapě ještě není", delame: "Děláme na tom" } },
+    en: { deje: "What's going on", zal: ["Known issues", "Waiting for", "Working on"], zavri: "Close", znacky: "Show errors on the map", kde: "Show on the map", taky: "Confirm error", diky: "Thanks, noted", odeslano: "Sent.", vic: (n) => `Confirmed by ${n} people`, chyby: "Reported errors", zadna: "None yet. Find the first one!", ostatni: "We know about this too", do: "Reply due by", k: "Status as of", nic: "This did not download. We will try again in a while.", prehled: "Overview", moje: "My reports", nova: "Something else? Draw it.", oprava: (n, b) => `The map got fixes (${n} km², ${b}).`, aktOdkaz: "Update in overview", novaVerze: (v) => `Version ${v} is out.`, stahnoutVerzi: "Download the new version", slaby: "Pretty choppy, right? There are two similar maps on the web that will run better:", radi: "They share a name, but different people make them. We love them both :)", stavy: { nahlaseno: "Reported", vime: "We know", opravujeme: "Being fixed", opraveno: "Fixed in version" }, prace: { hotovo: "Done", pripraveno: "Data ready, not in the map yet", delame: "In progress" } }
   };
+  const MB = (b) => b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : Math.max(1, Math.round(b / 1e6)) + " MB";
   const t = () => T[jaz()], el = (z, tr, x) => {
     const e = document.createElement(z);
     if (tr) e.className = tr;
@@ -32,7 +33,7 @@
 .okno51{position:fixed;z-index:31;background:#fbfaf6;color:#1b2733;border-radius:12px;box-shadow:0 6px 28px #0006;font:500 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box}.okno51[hidden]{display:none!important}.okno51 p{margin:0 0 8px}.okno51 h3{font:700 15px/1.3 system-ui,sans-serif;margin:0 34px 6px 0}.okno51 button,.okno51 .o{font:600 14px system-ui,"Segoe UI",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid #1b2733;background:#fff;color:#1b2733;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}.okno51 button:hover,.okno51 .o:hover{background:#ebe7dc}.okno51 button:disabled{opacity:.65;cursor:default}.okno51 .h{background:#b8342c;border-color:#b8342c;color:#fff}.okno51 .h:hover{background:#9c2821}.okno51 :focus-visible{outline:3px solid #1f6fd1;outline-offset:2px}
 .okno51 .x{position:absolute;right:4px;top:4px;border:0;background:none;width:44px;padding:0;justify-content:center;font-size:20px}.okno51 .s{display:inline-block;font:700 12.5px/1 system-ui,sans-serif;padding:5px 8px;border-radius:6px;background:#e6e2d6;margin:0 6px 6px 0}.okno51 .s.opravujeme,.okno51 .s.delame{background:#ffd24a}.okno51 .s.opraveno,.okno51 .s.hotovo{background:#22793b;color:#fff}.okno51 .s.vime{background:#1f5fae;color:#fff}.okno51 .s.nahlaseno{background:#b8342c;color:#fff}.okno51 .m{color:#56616d;font-size:13.5px}
 #karta51{width:300px;padding:14px 16px 16px;max-width:calc(100vw - 20px)}#info51{left:14px;top:94px;width:380px;max-width:calc(100vw - 28px);max-height:min(600px,calc(100vh - 250px));display:flex;flex-direction:column}#info51 [role=tablist]{display:flex;gap:2px;padding:8px 48px 0 8px;border-bottom:1.5px solid #d8d3c5}#info51 [role=tab]{border:0;border-radius:8px 8px 0 0;background:none;padding:0 9px;white-space:nowrap;font-size:13.5px}#info51 [aria-selected=true]{background:#1b2733;color:#fff}#info51 [role=tabpanel]{overflow:auto;padding:14px 16px;overscroll-behavior:contain}#info51 article{padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #e2ddd0}#info51 article:last-of-type{border:0;margin:0}#info51 h2{font:700 13.5px system-ui,sans-serif;color:#56616d;margin:4px 0 10px}#info51 label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 16px;border-top:1.5px solid #d8d3c5}#info51 input{width:18px;height:18px}
-#slaby51{left:50%;transform:translateX(-50%);top:70px;width:min(460px,calc(100vw - 28px));padding:16px 52px 14px 16px}#slaby51 a{color:#8e251e}.jizda #chyby{display:none}
+#slaby51{left:50%;transform:translateX(-50%);top:70px;width:min(460px,calc(100vw - 28px));padding:16px 52px 14px 16px}#slaby51 a{color:#8e251e}#akt51{left:50%;transform:translateX(-50%);top:70px;width:min(540px,calc(100vw - 28px));padding:14px 52px 14px 16px;background:#fff3c4}#akt51 .r51{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}#akt51 .r51+.r51{margin-top:10px;padding-top:10px;border-top:1px solid #d8d3c5}#akt51 p{margin:0;flex:1;min-width:180px}.jizda #chyby,.jizda #akt51,.ciste #akt51{display:none}#znacka a.novinka{position:relative}#znacka a.novinka::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#b8342c;border:2px solid #14181e}
 #b33pocasi{width:330px}#b33pocasi,#b51prohl,#b20vrstvy{position:relative}.x51{position:absolute!important;right:2px;top:2px;width:44px!important;height:44px;min-height:44px!important;padding:0!important;display:grid!important;grid-template-columns:none!important;place-items:center;border:0;background:none;color:inherit;font:600 20px system-ui,sans-serif;cursor:pointer;border-radius:8px;text-align:center!important}.x51:hover{background:#edf0f4}.x51:focus-visible{outline:3px solid #1f6fd1;outline-offset:-3px}#b51prohl,#b20vrstvy{padding-top:44px!important}.b33v label:has(:checked) span::before,#b20cas button[aria-pressed=true]::before,#b20jizda button[aria-pressed=true]::before{content:"✓ ";font-weight:800}#b20jizda button[aria-pressed=true]{background:#1d4a93!important;color:#fff!important}#b51info[aria-expanded=true]{background:#fff}
 @media(max-width:1020px){#b33pocasi,#b51prohl,#b20vrstvy,#b33trasa{position:absolute!important;right:58px;top:54px;max-width:calc(100vw - 78px);max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box;margin:0!important}}
 @media(min-width:701px) and (max-width:1020px) and (max-height:660px){#b20uzky{position:absolute;right:142px;top:54px}#b33pocasi,#b51prohl,#b20vrstvy,#b33trasa{right:200px;max-width:calc(100vw - 220px)}dialog.b20{margin-left:14px}}
@@ -61,18 +62,20 @@
   });
   const vrstva = el("div");
   vrstva.id = "chyby";
-  const karta = el("div", "okno51"), info = el("section", "okno51");
+  const karta = el("div", "okno51"), info = el("section", "okno51"), akt = el("div", "okno51");
   karta.id = "karta51";
   info.id = "info51";
-  karta.hidden = info.hidden = true;
+  akt.id = "akt51";
+  karta.hidden = info.hidden = akt.hidden = true;
+  akt.setAttribute("role", "status");
   karta.setAttribute("role", "dialog");
-  document.body.append(vrstva, karta, info);
-  for (const o of [karta, info]) for (const k of ["keydown", "wheel", "pointerdown"]) o.addEventListener(k, (e) => {
+  document.body.append(vrstva, karta, info, akt);
+  for (const o of [karta, info, akt]) for (const k of ["keydown", "wheel", "pointerdown"]) o.addEventListener(k, (e) => {
     if (e.key === "Escape") esc();
     e.stopPropagation();
   });
   const krizky = [];
-  let S = null, taky = /* @__PURE__ */ new Set(), zal = 0, vybrana = null, ukaz = cti("praha.chyby") !== "0", body = [];
+  let S = null, A = null, taky = /* @__PURE__ */ new Set(), zal = 0, vybrana = null, ukaz = cti("praha.chyby") !== "0", body = [];
   const stitek = (c, st) => el("span", "s " + st, t().stavy[st] + (c && c.verze ? " " + c.verze : "")), kriz = (f) => {
     const b = el("button", "x", "×");
     b.setAttribute("aria-label", t().zavri);
@@ -176,7 +179,6 @@
         const en = j === "en", vycet = (l) => l.length > 12 ? l.slice(0, 10).join(", ") + (en ? ` and ${l.length - 10} more parts of Prague.` : ` a dalších ${l.length - 10} částí Prahy.`) : l.join(", ") + ".";
         p.append(el("h2", "", en ? "Parts of the map" : "Části mapy"));
         cl(el("span", "s hotovo", en ? "Out now" : "Už venku"), el("p", "", vycet(S.hotove)));
-        cl(el("span", "s delame", en ? "Coming" : "Připravujeme"), el("p", "", vycet(S.pripravujeme)));
         p.append(el("h2", "", t().zal[2]));
       }
       for (const v of S.delame) cl(el("span", "s " + v.stav, t().prace[v.stav]), el("p", "", v[j]));
@@ -244,6 +246,7 @@
     if (document.querySelector("#kr:not([hidden])")) return;
     if (vybrana) zavriKartu();
     else if (!info.hidden) zavriInfo();
+    else if (!akt.hidden) akt.querySelector(".x")?.click();
     else if (s) s.querySelector(".x").click();
   }
   addEventListener("keydown", (e) => {
@@ -273,7 +276,7 @@
       const q = form.querySelector("textarea").value.trim(), en = jaz() === "en", l = el("ul");
       l.style.cssText = "margin:4px 0 0;padding-left:20px";
       for (const x of en ? ["what you see, with your marks and without them", `your text: ${q ? `"${q}"` : "none"}`, "where you are on the map, where you look and what time it is there", "what you have on: layers, weather, season", "map version and window size"] : ["obrázek, co vidíš, s tvými značkami i bez nich", `tvůj text: ${q ? `„${q}“` : "žádný"}`, "kde v mapě jsi, kam koukáš a kolik je tam hodin", "co máš zapnuté: vrstvy, počasí, roční období", "verze mapy a velikost okna"]) l.append(el("li", "", x));
-      p.replaceChildren(el("b", "", en ? "This is sent:" : "Tohle odejde:"), l, el("p", "", en ? "Nothing else, not even who you are. We do not store your IP address. Links and contacts in the text get removed." : "Nic dalšího, ani kdo jsi. IP adresu si neukládáme. Odkazy a kontakty z textu mažeme."));
+      p.replaceChildren(el("b", "", en ? "This is sent:" : "Toto odejde:"), l, el("p", "", en ? "Nothing else, not even who you are. We do not store your IP address. Links and contacts in the text get removed." : "Nic dalšího, ani kdo jsi. IP adresu si neukládáme. Odkazy a kontakty z textu mažeme."));
       p.lastChild.style.margin = "6px 0 0";
     };
     const popis = () => {
@@ -328,6 +331,54 @@
     }
   }
   const popisZnacky = (q) => q.b.setAttribute("aria-label", `${q.c.misto[jaz()]}: ${t().stavy[q.c.stav]}`);
+  function kresliAkt() {
+    const maMapu = !!(A && A.aktualizace && A.aktualizace.ctvercu > 0 && !(A.prace && A.prace.bezi));
+    const maProg = !!(A && A.nova && A.nova.verze);
+    prehled.classList.toggle("novinka", maMapu || maProg);
+    const ukazMapu = maMapu && cti("praha.akt") !== A.verze;
+    const ukazProg = maProg && cti("praha.nova") !== A.nova.verze;
+    if (!ukazMapu && !ukazProg) {
+      akt.hidden = true;
+      return;
+    }
+    const radky = [];
+    if (ukazMapu) {
+      const r = el("div", "r51"), a = el("a", "o h", t().aktOdkaz);
+      a.href = HLAVNI + "/";
+      a.target = "_top";
+      r.append(el("p", "", t().oprava(A.aktualizace.ctvercu, MB(A.aktualizace.bajtu))), a);
+      radky.push(r);
+    }
+    if (ukazProg) {
+      const r = el("div", "r51"), a = el("a", "o", t().stahnoutVerzi);
+      a.href = "https://github.com/MikeJeGit/3D-Mapa-Prahy/releases/latest";
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      r.append(el("p", "", t().novaVerze(A.nova.verze)), a);
+      radky.push(r);
+    }
+    akt.replaceChildren(...radky, kriz(() => {
+      if (ukazMapu) pis("praha.akt", A.verze);
+      if (ukazProg) pis("praha.nova", A.nova.verze);
+      akt.hidden = true;
+    }));
+    akt.hidden = false;
+  }
+  let aktCislo = 0;
+  async function zkontroluj() {
+    const c = ++aktCislo;
+    try {
+      const r = await fetch("/stav.json");
+      if (!r.ok || c !== aktCislo) return false;
+      const d = await r.json();
+      if (c !== aktCislo) return false;
+      A = d;
+      kresliAkt();
+      return true;
+    } catch {
+      return false;
+    }
+  }
   function texty() {
     prehled.textContent = t().prehled;
     bInfo.textContent = t().deje;
@@ -336,6 +387,7 @@
     krizky.forEach((x) => x.setAttribute("aria-label", t().zavri));
     if (!info.hidden) kresliInfo();
     if (vybrana) otevriKartu(vybrana);
+    kresliAkt();
   }
   async function nacti() {
     try {
@@ -378,6 +430,15 @@
   bInfo.setAttribute("aria-expanded", "false");
   texty();
   new MutationObserver(texty).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  zkontroluj();
+  setTimeout(zkontroluj, 2500);
+  setInterval(() => {
+    if (!document.hidden) zkontroluj();
+  }, 6e4);
+  addEventListener("focus", zkontroluj);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) zkontroluj();
+  });
   for (let i = 0; i < 20 && !await nacti(); i++) await new Promise((r) => setTimeout(r, 1500));
   setInterval(() => {
     if (!document.hidden) nacti();
@@ -418,7 +479,7 @@
     }));
     document.body.append(o);
   }
-  window.__VRSTVA__ = { nacti, ukazSlaby, get body() {
+  window.__VRSTVA__ = { nacti, zkontroluj, ukazSlaby, get body() {
     return body;
   } };
 })();

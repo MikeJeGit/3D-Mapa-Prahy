@@ -1,4 +1,6 @@
-<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moje hlášení</title><link rel="stylesheet" href="/spolecne.css"><style>article{border-top:1px solid var(--c);padding:22px 0}article img{width:100%;border-radius:8px;display:block;margin:10px 0}</style></head><body data-titul="My reports"><main><a class="zpet" href="/" data-en="Overview">Přehled čtvrtí</a><h1 data-en="My reports">Moje hlášení</h1><p id="c" hidden data-en="The number tells us the report is yours. Do not show it to anyone.">Podle čísla poznáme, že je hlášení tvoje. Nikomu ho neukazuj.</p><p id="i" class="m"></p><div id="s"></div></main>
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moje hlášení</title><link rel="stylesheet" href="/spolecne.css"><style>article{border-top:1px solid var(--c);padding:22px 0}article img{width:100%;border-radius:8px;display:block;margin:10px 0}.ja{border:1.5px solid var(--c);border-radius:12px;background:var(--k);padding:18px 20px;margin:6px 0 20px}.ja h2{margin:0 0 4px;font-size:20px}.ja .cis{font:600 30px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}.ja p{margin:8px 0 0}.ja details{margin-top:12px}.ja summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600}.ja textarea,.ja input{font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;width:100%;box-sizing:border-box;border:1.5px solid var(--m);border-radius:8px;background:var(--p);color:var(--t);padding:10px 12px;margin:6px 0 10px;min-height:44px}.ja label{display:block;font-weight:600;margin-top:14px}.ja textarea{resize:vertical}</style></head><body data-titul="My reports"><main><a class="zpet" href="/" data-en="Overview">Přehled čtvrtí</a><h1 data-en="My reports">Moje hlášení</h1><section class="ja" id="ja" aria-labelledby="jah" hidden><h2 id="jah" data-en="Your identifier">Tvůj identifikátor</h2><div class="r"><b class="cis" id="kod"></b><button id="kodk" data-en="Copy">Kopírovat</button><a class="b" id="web" target="_blank" rel="noopener noreferrer" data-en="Check your reports" hidden>Stav hlášení na webu</a></div><p data-en="Do not show it to anyone. It goes out with every new report so we know they come from one person. It contains no name or email.">Nikomu ho neukazuj. Jde s každým novým hlášením, ať poznáme, že jsou od jednoho člověka. Není v něm jméno ani mail.</p><p id="predtim" class="m" hidden></p>
+<div id="odm" hidden><label for="jed" data-en="Number from our email">Číslo z mailu</label><input id="jed" maxlength="20" autocomplete="off" spellcheck="false"><button id="odmk" data-en="Confirm reward">Potvrdit odměnu</button></div>
+<details><summary data-en="Move it to another computer">Přenést na jiný počítač</summary><p data-en="Show the text here, copy it and paste it on the other computer. Whoever has it can report as you, so do not send it to anyone.">Tady si ukaž text, zkopíruj ho a na druhém počítači ho vlož. Kdo ho má, může hlásit za tebe, tak ho nikomu neposílej.</p><div class="r"><button id="pren" data-en="Show the text">Ukázat text</button><button id="prenk" data-en="Copy" hidden>Kopírovat</button></div><textarea id="prent" rows="3" readonly hidden aria-label="Text k přenosu / Transfer text"></textarea><label for="obn" data-en="Text from the other computer">Text z druhého počítače</label><textarea id="obn" rows="3" autocomplete="off" spellcheck="false"></textarea><button id="obnk" data-en="Use this identifier">Použít tento identifikátor</button><p class="m" data-en="It replaces the one above. Reports already sent stay with the old one. If you delete the data folder, the identifier is gone.">Nahradí ten nahoře. Hlášení, která už odešla, zůstanou u původního. Když smažeš složku s daty, identifikátor zmizí.</p></details><p id="jas" role="status" class="m"></p></section><p id="c" hidden data-en="The number tells us the report is yours. Do not show it to anyone.">Podle čísla poznáme, že je hlášení tvoje. Nikomu ho neukazuj.</p><p id="i" class="m"></p><div id="s"></div></main>
 <input type="file" id="f" accept="image/*" hidden><script src="/spolecne.js"></script><script>const prvek = (z, tr, t) => {
   const e = document.createElement(z);
   if (tr) e.className = tr;
@@ -19,6 +21,77 @@ const vyber = () => new Promise((ok) => {
   f.oncancel = () => ok(null);
   f.click();
 });
+const kopiruj = async (k, text, kde) => {
+  const b = J2("Kopírovat", "Copy");
+  try {
+    await navigator.clipboard.writeText(text);
+    k.textContent = J2("Zkopírováno", "Copied");
+  } catch {
+    kde.select ? kde.select() : getSelection().selectAllChildren(kde);
+    k.textContent = J2("Označené, zkopíruj si to", "Selected, copy it now");
+  }
+  setTimeout(() => {
+    k.textContent = b;
+  }, 2500);
+};
+const mezera = (k) => k.slice(0, 4) + " " + k.slice(4), rekni = (t, zle) => {
+  $("jas").textContent = t;
+  $("jas").className = zle ? "chyba" : "m";
+};
+const zkus = (k, f) => async () => {
+  k.disabled = true;
+  rekni("");
+  try {
+    await f();
+  } catch (e) {
+    rekni(EN ? "That did not work. Check it and try again." : e.message[0].toUpperCase() + e.message.slice(1) + ".", true);
+  }
+  k.disabled = false;
+};
+async function kdo() {
+  const r = await fetch("/identifikator.json");
+  $("ja").hidden = false;
+  if (!r.ok) {
+    $("kod").textContent = "?";
+    $("kodk").hidden = true;
+    rekni(J2("Identifikátor nejde přečíst. Hlášení posílat můžeš dál, jen bez něj. Vlož text z druhého počítače, jestli ho máš.", "The identifier cannot be read. You can still send reports, just without it. Paste the text from your other computer if you have it."), true);
+    return;
+  }
+  const i = await r.json();
+  $("kod").textContent = mezera(i.kod);
+  $("kodk").hidden = false;
+  $("kodk").onclick = () => kopiruj($("kodk"), mezera(i.kod), $("kod"));
+  $("predtim").hidden = !i.predtim;
+  if (i.predtim) $("predtim").textContent = J2(`Číslo ${mezera(i.predtim)} už měl někdo jiný, toto je nové. O žádné hlášení jsi nepřišel.`, `Someone else already had ${mezera(i.predtim)}, so this one is new. None of your reports got lost.`);
+  $("web").hidden = $("odm").hidden = !i.web;
+  if (i.web) $("web").href = i.web;
+}
+$("pren").onclick = zkus($("pren"), async () => {
+  const t = $("prent"), k = $("prenk");
+  if (!t.hidden) {
+    t.value = "";
+    t.hidden = k.hidden = true;
+    $("pren").textContent = J2("Ukázat text", "Show the text");
+    return;
+  }
+  t.value = (await posli("/identifikator/prenos")).text;
+  t.hidden = k.hidden = false;
+  k.onclick = () => kopiruj(k, t.value, t);
+  $("pren").textContent = J2("Schovat text", "Hide the text");
+});
+$("obnk").onclick = zkus($("obnk"), async () => {
+  await posli("/identifikator/obnov", { text: $("obn").value });
+  $("obn").value = "";
+  if (!$("prent").hidden) $("pren").click();
+  await kdo();
+  rekni(J2("Hotovo, od teď hlásíš pod tímto identifikátorem.", "Done. From now on you report under this identifier."));
+});
+$("odmk").onclick = zkus($("odmk"), async () => {
+  await posli("/identifikator/potvrd", { text: $("jed").value });
+  $("jed").value = "";
+  rekni(J2("Potvrzeno, díky.", "Confirmed, thanks."));
+});
+kdo();
 let casovac;
 (async function nacti() {
   clearTimeout(casovac);

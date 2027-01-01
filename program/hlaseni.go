@@ -40,7 +40,7 @@ func (a *Appka) cekajici() (v []string) {
 	return
 }
 
-// Tohle a nic jiného odchází. Prohlížeč, jméno počítače ani složky v hlášení nejsou.
+// Tohle odchází, u nového hlášení ještě identifikátor (identifikator.go). Nic jiného. Prohlížeč, jméno počítače ani složky v hlášení nejsou.
 var smiVen = []string{"id", "text", "pohled", "krizek", "znacky", "vrstvy", "verze_mapy", "okno", "obrazek", "cisty"}
 
 func keDeslani(b []byte) (map[string]json.RawMessage, error) {
@@ -116,10 +116,13 @@ func rozeber(b []byte, fotka bool, jen ...string) (map[string]any, map[string][]
 	return u, obr, nil
 }
 
-func zabal(b []byte, fotka bool) ([]byte, error) {
+func zabal(b []byte, fotka bool, hlasici map[string]string) ([]byte, error) {
 	u, obr, err := rozeber(b, fotka, "obrazek", "cisty")
 	if err != nil {
 		return nil, err
+	}
+	if hlasici != nil {
+		u["hlasici"] = hlasici
 	}
 	return zprava(u, obr["obrazek"], obr["cisty"]), nil
 }
@@ -168,7 +171,7 @@ func (a *Appka) trasyHlaseni(m *http.ServeMux) {
 		}
 		f := filepath.Join(a.slozka, "hlaseni", h.Id+".json")
 		if stare, err := os.ReadFile(f); err == nil && !bytes.Equal(stare, b) { // jiné hlášení pod stejným číslem by se tvářilo jako odeslané
-			http.Error(o, "tohle hlášení už tu je", 409)
+			http.Error(o, "toto hlášení už tu je", 409)
 			return
 		}
 		if err := zapis(f, b); err != nil { // nejdřív na disk, ať se kresba neztratí
@@ -176,11 +179,18 @@ func (a *Appka) trasyHlaseni(m *http.ServeMux) {
 			return
 		}
 		c, err := a.dorovnej(f)
+		for i := 0; i < 2 && errors.As(err, &brzy{}); i++ { // počká, až na něj přijde řada; při delší frontě odejde samo později
+			time.Sleep(max(a.doNoveho(), 0) + time.Millisecond)
+			c, err = a.dorovnej(f)
+		}
 		if errors.As(err, &odmitnuto{}) {
 			http.Error(o, err.Error(), 422)
 			return
 		}
 		if err != nil {
+			if errors.As(err, &brzy{}) {
+				a.popozen()
+			}
 			posli(o, map[string]any{"cislo": nil, "ceka": len(a.cekajici())})
 			return
 		}
@@ -257,7 +267,7 @@ func (a *Appka) trasyHlaseni(m *http.ServeMux) {
 			}
 		}
 		if jeSoubor(f+".odmitnuto") || jeSoubor(f+".zpet") || jeSoubor(f+".fotka") || jeSoubor(f+".fotka-ceka") {
-			http.Error(o, "k tomuhle hlášení fotka přidat nejde", 409)
+			http.Error(o, "k tomuto hlášení fotka přidat nejde", 409)
 			return
 		}
 		if zapis(f+".fotka-ceka", o1) != nil {

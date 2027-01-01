@@ -169,7 +169,7 @@ func (a *Appka) trasyStavu(m *http.ServeMux) {
 		}) bool {
 			return c.Id == z.Id && c.Stav != "opraveno"
 		}) {
-			http.Error(o, "tuhle chybu v seznamu nemáme", 404)
+			http.Error(o, "tuto chybu v seznamu nemáme", 404)
 			return
 		}
 		a.takyMu.Lock()
@@ -205,31 +205,46 @@ func (neznam) Error() string { return "příjem hlášení to nezná" }
 
 // naPrijem pošle zprávu na náš příjem hlášení. Vrátí číslo hlášení, když ho odpověď má.
 func naPrijem(cesta string, telo []byte, nejdele time.Duration) (string, error) {
+	v, err := dotazPrijmu(cesta, telo, nejdele)
+	return v.Cislo, err
+}
+
+// naPrijemNove pošle nové hlášení. Vrátí i to, jestli stejný identifikátor už nemá někdo jiný.
+func naPrijemNove(telo []byte) (string, bool, error) {
+	v, err := dotazPrijmu("/hlaseni", telo, 25*time.Second)
+	return v.Cislo, v.Obsazeno, err
+}
+
+type odpovedPrijmu struct {
+	Cislo    string
+	Obsazeno bool `json:"hlasici_obsazeno"`
+}
+
+func dotazPrijmu(cesta string, telo []byte, nejdele time.Duration) (v odpovedPrijmu, err error) {
 	k := http.Client{Timeout: nejdele, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	r, err := http.NewRequest("POST", adresaPrijmu+cesta, bytes.NewReader(telo))
 	if err != nil {
-		return "", err
+		return v, err
 	}
 	r.Header.Set("Content-Type", "application/octet-stream")
 	r.Header.Set("User-Agent", jmenoKlienta)
 	p, err := k.Do(r)
 	if err != nil {
-		return "", errors.New("nejsi připojený, zkus to za chvíli")
+		return v, errors.New("nejsi připojený, zkus to za chvíli")
 	}
 	defer p.Body.Close()
-	var v struct{ Cislo string }
 	json.NewDecoder(io.LimitReader(p.Body, 2000)).Decode(&v)
 	switch {
 	case p.StatusCode == 201:
-		return v.Cislo, nil
+		return v, nil
 	case p.StatusCode == 429:
-		return "", errors.New("teď je toho moc najednou, zkus to za minutu")
+		return v, errors.New("teď je toho moc najednou, zkus to za minutu")
 	case p.StatusCode == 503 || p.StatusCode == 403:
-		return "", errors.New("příjem hlášení je teď vypnutý, zkus to později")
+		return v, errors.New("příjem hlášení je teď vypnutý, zkus to později")
 	case p.StatusCode == 400 || p.StatusCode == 413 || p.StatusCode == 410: // 410 = hlášení už u nás není
-		return "", odmitnuto{p.StatusCode}
+		return v, odmitnuto{p.StatusCode}
 	case p.StatusCode == 404:
-		return "", neznam{}
+		return v, neznam{}
 	}
-	return "", errors.New("příjem hlášení teď neodpovídá, zkus to za chvíli")
+	return v, errors.New("příjem hlášení teď neodpovídá, zkus to za chvíli")
 }

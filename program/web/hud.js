@@ -1,3 +1,63 @@
+(() => {
+  if (typeof B52P === "undefined" || !B52P.lin || typeof Jadro === "undefined" || typeof kresliScenu !== "function" || typeof gl === "undefined" || window.__HOTOVO__) return;
+  const K = gl.getExtension("KHR_parallel_shader_compile");
+  if (!K) return;
+  const U = new URLSearchParams(location.search), EN = !/^(cs|sk)/i.test(navigator.language), LIMIT = +(U.get("limitprekladu") || 6e4), ODLOZ = {}, programy = [], zadej = gl.linkProgram;
+  let hotovo = false, bezi = false, nacteno = false;
+  gl.linkProgram = function(p) {
+    if (!hotovo) programy.push(p);
+    return zadej.call(gl, p);
+  };
+  Object.defineProperty(window, "__HOTOVO__", { configurable: true, get: () => nacteno && hotovo, set: (h) => {
+    nacteno = h;
+  } });
+  const start = Jadro.start, kresli = kresliScenu;
+  Jadro.start = () => {
+    start();
+    if (!hotovo) throw ODLOZ;
+  };
+  kresliScenu = function(...a) {
+    if (hotovo) return kresli.apply(this, a);
+    if (bezi) return;
+    bezi = true;
+    try {
+      kresli.apply(this, a);
+    } catch (e) {
+      if (e !== ODLOZ) throw e;
+    }
+    cekej();
+  };
+  function cekej() {
+    const od = performance.now(), okno = document.createElement("div");
+    okno.id = "priprava";
+    okno.setAttribute("role", "status");
+    let ohlaseno = false;
+    okno.style.cssText = "position:fixed;inset:0;z-index:40;display:grid;place-content:center;gap:8px;text-align:center;padding:24px;background:#cfe1f0;color:#14181e;font:500 20px/1.45 -apple-system,'Segoe UI',sans-serif";
+    const a = document.createElement("div"), b = document.createElement("div");
+    b.style.fontSize = "16px";
+    okno.append(a, b);
+    document.body.append(okno);
+    (function krok() {
+      if (gl.isContextLost()) return;
+      const zbyva = programy.filter((p) => !gl.getProgramParameter(p, K.COMPLETION_STATUS_KHR)).length, ms = performance.now() - od, n = programy.length;
+      if (parent !== self) parent.postMessage({ mapa: "preklad", zbyva, celkem: n, ms: Math.round(ms) }, "*");
+      if (!zbyva) {
+        hotovo = true;
+        delete gl.linkProgram;
+        window.__PRIPRAVA__ = { ms: Math.round(ms), programu: n };
+        requestAnimationFrame(() => requestAnimationFrame(() => okno.remove()));
+        return;
+      }
+      a.textContent = EN ? `Getting the graphics ready, ${n - zbyva} of ${n} done.` : `Chystám grafiku, hotovo ${n - zbyva} z ${n}.`;
+      if (ms > 8e3) b.textContent = EN ? "The first time it can take a few minutes. Leave the window open." : "Poprvé to může trvat i pár minut. Nech okno otevřené.";
+      if (ms > LIMIT && !ohlaseno && !U.has("usporne")) {
+        ohlaseno = true;
+        if (parent !== self) parent.postMessage({ mapa: "pomale" }, "*");
+      }
+      setTimeout(krok, ms < 2e3 ? 30 : 250);
+    })();
+  }
+})();
 (async () => {
   while (!window.__BLOK__) await new Promise((r) => setTimeout(r, 100));
   const D = ZivaDoprava.dlazdice, U = new URLSearchParams(location.search), v = Praha.volna, jmeno = `e${Math.floor(D.cx / 1e3)}_n${Math.floor(D.cy / 1e3)}`;
@@ -26,7 +86,7 @@
   if (U.get("pozadi") || U.has("jeden")) obnov({ cil: [+U.get("x") - D.cx, +U.get("h"), D.cy - +U.get("y")], dal: +U.get("d"), pitch: +U.get("p"), yaw: +U.get("s"), fov: v.fov });
   const stav = () => {
     const s = Praha.stav(), jede = !!s.jede, o = [...Kamera.oko], c = [...Kamera.cil];
-    return { dlazdice: jmeno, x: c2(D.cx + c[0]), y: c2(D.cy - c[2]), h: c2(c[1]), oko: o.map(c2), cil: c.map(c2), fov: Kamera.fov, dal: jede ? c2(Math.hypot(...o.map((q, i) => q - c[i]))) : c2(v.dal), pitch: +v.pitch.toFixed(4), yaw: +v.yaw.toFixed(4), jede: jede ? String(s.jede.id ?? s.jede) : null, pohled: s.pohled, ms: Praha.cas.ms, hodina: (() => {
+    return { dlazdice: `e${Math.floor((D.cx + c[0]) / 1e3)}_n${Math.floor((D.cy - c[2]) / 1e3)}`, x: c2(D.cx + c[0]), y: c2(D.cy - c[2]), h: c2(c[1]), oko: o.map(c2), cil: c.map(c2), fov: Kamera.fov, dal: jede ? c2(Math.hypot(...o.map((q, i) => q - c[i]))) : c2(v.dal), pitch: +v.pitch.toFixed(4), yaw: +v.yaw.toFixed(4), jede: jede ? String(s.jede.id ?? s.jede) : null, pohled: s.pohled, ms: Praha.cas.ms, hodina: (() => {
       const [a, b] = new Date(Praha.cas.ms).toLocaleTimeString("cs-CZ", { timeZone: "Europe/Prague", hour: "2-digit", minute: "2-digit", hour12: false }).split(":");
       return +a + b / 60;
     })(), okno: [innerWidth, innerHeight, devicePixelRatio] };
@@ -59,6 +119,199 @@
       }
     }
   }, 150);
+  const Vykon = window.PrahaVykon = (() => {
+    const TK = window.__TAKT__, B = window.B52, UR = B && B.UROVNE.vysoka, UR0 = UR && { ...UR };
+    const STUPNE = [{ mira: 1, stin: 0, stiny: 1 }, { mira: 1, stin: 2.5, stiny: 3, dohled: 2, posun: 2 }, { mira: 0.8, stin: 4, stiny: 5, odraz: 0, dohled: 2, posun: 2 }, { mira: 0.65, stin: 6, stiny: 8, odraz: 0, dohled: 1.4, posun: 3, trava: 0 }], MAX = STUPNE.length - 1;
+    const st2 = { stupen: 0, ms: 0, zmen: 0, strop: 0, odhad: 0, displej: 21 };
+    let volba = B ? B.volba : "auto", sporne = false, min2 = "", pohyb = -1e9, poh = false, T = [], posl = 0, dobre = 0, cekej = 0, zakaz = 0, pauza = 15e3, bezSrazky = 0, bezOd = 0, marne = 0, naZkousku = false, sel = null;
+    const auto = () => volba === "auto", ted = () => STUPNE[auto() ? st2.stupen : 0], stred = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+    function pouzij() {
+      if (!UR) return;
+      const s = ted(), z = sporne && auto();
+      Object.assign(UR, UR0, z ? { odraz: 0, dohled: 2, posun: 2 } : null);
+      for (const k of ["odraz", "dohled", "posun", "trava"]) if (s[k] !== void 0) UR[k] = s[k];
+      UR.stiny = z ? 3 : 1;
+      if (window.B34) B34.volby.stiny = B.UROVNE[B.uroven].stiny;
+      popis();
+    }
+    function popis() {
+      if (!sel) return;
+      sel.value = volba;
+      sel.options[0].textContent = "Automaticky";
+    }
+    function nastav(k) {
+      volba = k;
+      st2.stupen = 0;
+      T = [];
+      dobre = zakaz = bezSrazky = marne = 0;
+      pauza = 15e3;
+      TK.strop = st2.strop = 0;
+      if (B) B.nastav(auto() ? "vysoka" : k);
+      if (B) B52Mira.meritko = B.UROVNE[B.uroven].meritko;
+      pouzij();
+    }
+    function na(i, strop = 0) {
+      st2.stupen = i;
+      st2.zmen++;
+      TK.strop = st2.strop = strop;
+      T = [];
+      dobre = 0;
+      cekej = 12;
+      pouzij();
+    }
+    function snimek(t2, dt) {
+      const S = Praha.stav(), k = S.jede || S.prechod > 0 ? S.oko.join() : v.cil.join() + v.dal + v.pitch + v.yaw, mez = Math.max(400, Math.min(2500, dt * 2.5));
+      if (k !== min2) {
+        min2 = k;
+        poh = t2 - pohyb < mez;
+        pohyb = t2;
+      } else if (t2 - pohyb > 350) poh = false;
+      if (!B) return;
+      const q = B.UROVNE[B.uroven], m = q.meritko * (poh ? ted().mira : 1), d = Math.min(devicePixelRatio || 1, 2);
+      if (B52Mira.meritko !== m) B52Mira.meritko = m;
+      const vz = Math.min(q.vzorku, canvas.clientWidth * canvas.clientHeight * d * d > 12e6 ? 2 : 4);
+      if (B52Mira.vzorku !== vz) {
+        B52Mira.vzorku = vz;
+        if (fb) fb.w = 0;
+      }
+    }
+    function mereni(t2) {
+      requestAnimationFrame(mereni);
+      const dt = t2 - posl, jel = poh;
+      posl = t2;
+      snimek(t2, dt);
+      if (document.hidden || !vpredu) {
+        T = [];
+        cekej = 12;
+        return;
+      }
+      if (!auto() || !poh || !jel) return;
+      if (cekej > 0) {
+        cekej--;
+        return;
+      }
+      T.push(dt);
+      if (T.length < 40 && (T.length < 8 || T.reduce((a, b) => a + b, 0) < 1200)) return;
+      const m = st2.ms = stred(T);
+      T = [];
+      if (st2.strop) {
+        if (t2 > zakaz) {
+          zakaz = 0;
+          naZkousku = true;
+          na(MAX);
+        }
+        return;
+      }
+      st2.displej = Math.max(6, Math.min(st2.displej, m));
+      const DOLU = Math.max(21, st2.displej * 1.3), NAHORU = Math.max(18.2, st2.displej * 1.1);
+      if (m > DOLU) {
+        dobre = 0;
+        if (!st2.stupen) {
+          bezSrazky = m;
+          bezOd = t2;
+        }
+        if (naZkousku) {
+          naZkousku = false;
+          pauza = Math.min(24e4, pauza * 2);
+          zakaz = t2 + pauza;
+          if (st2.stupen < MAX) return na(st2.stupen + 1);
+        }
+        if (t2 < zakaz && !st2.stupen) return;
+        if (st2.stupen < MAX) return na(m > 40 ? Math.min(MAX, st2.stupen + 2) : st2.stupen + 1);
+        if (bezSrazky && t2 - bezOd < 3e4 && m > 0.85 * bezSrazky) {
+          zakaz = t2 + Math.min(96e4, 6e4 * 2 ** marne++);
+          return na(0);
+        }
+        if (m < 36) {
+          zakaz = t2 + pauza;
+          na(MAX, 31);
+        }
+      } else if (m < NAHORU && st2.stupen && t2 > zakaz) {
+        if (!dobre) dobre = t2;
+        else if (t2 - dobre > 3e3) {
+          naZkousku = true;
+          na(st2.stupen - 1);
+        }
+      } else if (m < NAHORU && !st2.stupen) {
+        naZkousku = false;
+        marne = 0;
+        if (t2 > zakaz + 6e4) pauza = 15e3;
+      }
+    }
+    async function zmer(malo2) {
+      const px = new Uint8Array(4);
+      let n = 1e9, pomale = 0;
+      for (let i = 0; i < 7; i++) {
+        const t2 = performance.now();
+        Praha.krok(0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        const ms = performance.now() - t2;
+        if (i > 1) n = Math.min(n, ms);
+        pomale = i && ms > 400 ? pomale + 1 : 0;
+        if (pomale >= (malo2 ? 1 : 2)) {
+          n = Math.min(n, ms);
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 4));
+      }
+      let d = 1e9;
+      try {
+        d = +localStorage.getItem("praha.snimek") || 1e9;
+      } catch {
+      }
+      n = Math.min(n, d);
+      try {
+        localStorage.setItem("praha.snimek", n.toFixed(1));
+      } catch {
+      }
+      return st2.odhad = n;
+    }
+    function start() {
+      const s = Moduly.bezi.find((m) => m.id === "vzhl-01");
+      if (s && s.pred) {
+        const puv = s.pred;
+        let kde = null, od = 0, kl = "";
+        s.pred = (SN) => {
+          const q = ted(), O = SN.K.oko, C = SN.K.cil;
+          if (q.stin && poh && kde) {
+            const mez = q.stin * (1 + Math.hypot(O[0] - C[0], O[1] - C[1], O[2] - C[2]) * 0.012), k = (typeof DlazdiceStream !== "undefined" ? DlazdiceStream.nactene.size : 0) + "/" + SN.K.fov;
+            if (k === kl && ++od < q.stiny && Math.hypot(O[0] - kde[0], O[1] - kde[1], O[2] - kde[2]) < mez && Math.hypot(C[0] - kde[3], C[1] - kde[4], C[2] - kde[5]) < mez) return;
+            kl = k;
+          }
+          kde = [...O, ...C];
+          od = 0;
+          return puv.call(s, SN);
+        };
+      }
+      sel = document.querySelector("#b52-kvalita select");
+      if (sel) sel.onchange = () => {
+        nastav(sel.value);
+        try {
+          localStorage.setItem("praha.kvalita", sel.value);
+        } catch {
+        }
+      };
+      nastav(volba);
+      if (auto() && st2.odhad > 25) na(st2.odhad > 40 ? 2 : 1);
+      requestAnimationFrame(mereni);
+    }
+    return { st: st2, STUPNE, start, zmer, nastav, na, get volba() {
+      return volba;
+    }, get jede() {
+      return poh;
+    }, uspora(z) {
+      sporne = z;
+      pouzij();
+    }, prevezmi(s) {
+      if (s.volba && s.volba !== volba) nastav(s.volba);
+      if (auto() && s.stupen !== void 0 && s.stupen !== st2.stupen) {
+        na(s.stupen);
+        bezSrazky = 0;
+      }
+    } };
+  })();
+  const malo = matchMedia("(pointer: coarse)").matches || navigator.hardwareConcurrency <= 8, cislo = await Vykon.zmer(malo).catch(() => 99), slaby = malo || cislo > 18;
   const Uspora = (() => {
     const TK = window.__TAKT__, cti = (k, d) => {
       try {
@@ -72,8 +325,9 @@
       } catch {
       }
     };
-    const Z = ZivaDoprava, puv = { videt: Z.videt, krok: Z.krok, pridej: window.B16 && B16.pridej }, Q16 = /* @__PURE__ */ new Map([["domov", [0, 0, window.B16_Q]]]), UR = window.B52 && B52.UROVNE.vysoka, UR0 = UR && { ...UR };
-    let zap = cti("praha.usporne", /localhost$|^127\./.test(location.hostname) || matchMedia("(pointer: coarse)").matches ? "1" : "0") !== "0", provoz = cti("praha.provoz", "0") === "1", smi = false, kl = "", spinave = 0, ostre = 0, ram2 = 0, hyb = 0, posl = 0, zacatek = performance.now(), pohybOd = -1e9, min2 = "", volbaKvality = null;
+    const Z = ZivaDoprava, puv = { videt: Z.videt, krok: Z.krok, pridej: window.B16 && B16.pridej }, Q16 = /* @__PURE__ */ new Map([["domov", [0, 0, window.B16_Q]]]);
+    let zap = U.has("usporne") || (cti("praha.rezim", null) ?? (cti("praha.usporne", "") === "0" ? "0" : slaby ? "1" : "0")) !== "0", provoz = cti("praha.provoz", "0") === "1", smi = false, kl = "", spinave = 0, ostre = 0, ram2 = 0, hyb = 0, posl = 0, zacatek = performance.now(), min2 = "";
+    if (zap && cti("praha.usporne", null) === null) pis("praha.usporne", "1");
     const st2 = { snimku: 0, ms: 0 };
     let vnitr = false;
     const st0 = document.createElement("style");
@@ -117,23 +371,9 @@
         if (!jezdi) for (const a of B14.auta) a.zije = false;
         B14.st.zapnuto = jezdi && Moduly.zapnut("provoz");
       }
-      if (UR) {
-        Object.assign(UR, zap ? { odraz: 0, dohled: 2, posun: 2, stiny: 3 } : UR0);
-        if (window.B34) B34.volby.stiny = UR.stiny;
-        if (zap) {
-          if (B52.volba !== "vysoka") {
-            volbaKvality = B52.volba;
-            B52.nastav("vysoka");
-          }
-        } else if (volbaKvality) {
-          B52.nastav(volbaKvality);
-          volbaKvality = null;
-        }
-      }
-      B52Mira.meritko = UR ? B52.UROVNE[B52.uroven].meritko : 1;
+      Vykon.uspora(zap);
       spust();
     }
-    const dpr = () => Math.min(devicePixelRatio || 1, 2), nizke = () => Math.min(1, 1.25 / dpr());
     const zivy = () => provoz || Praha.cas.rychlost !== 1 || Praha.stav().jede || Praha.stav().prechod > 0;
     const klic = () => {
       const s = window.__STREAM_STATS__ ? __STREAM_STATS__() : null, c = Praha.cas;
@@ -153,10 +393,7 @@
       const k = klic(), poh = v.cil.join() + v.dal + v.pitch + v.yaw, ted = performance.now(), jede = poh !== min2;
       min2 = poh;
       hyb = jede ? hyb + 1 : 0;
-      if (jede) {
-        TK.klid = false;
-        if (hyb > 1) pohybOd = ted;
-      }
+      if (jede) TK.klid = false;
       if (k !== kl) {
         kl = k;
         spinave = Math.max(spinave, ted + 260);
@@ -168,13 +405,11 @@
       }
       if (ted - zacatek < 6e3) spinave = Math.max(spinave, ted + 100);
       if (ted < spinave) {
-        B52Mira.meritko = ted - pohybOd < 300 ? nizke() : 1;
         kresliSnimek(zivy() ? dt : 0);
         return;
       }
       if (ostre > 0) {
-        ostre--;
-        B52Mira.meritko = 1;
+        if (!Vykon.jede) ostre--;
         kresliSnimek(0);
         return;
       }
@@ -226,6 +461,7 @@
       if (!v2.checked) return;
       zap = v2.value === "1";
       pis("praha.usporne", v2.value);
+      pis("praha.rezim", v2.value);
       popis();
       pust(e);
       requestAnimationFrame(() => setTimeout(() => {
@@ -233,6 +469,47 @@
         prepisZivot();
       }));
     };
+    for (const v2 of volby) v2.addEventListener("click", () => {
+      pis("praha.usporne", v2.value);
+      pis("praha.rezim", v2.value);
+      vybral(v2.value);
+    });
+    function vybral(k) {
+      const po = U.has("usporne");
+      for (const x of ["praha.spadla", "praha.spadla.videl"]) try {
+        localStorage.removeItem(x);
+      } catch {
+      }
+      const n = $z("popadu");
+      if (n) n.remove();
+      if (po && k === "0") setTimeout(() => parent.postMessage({ mapa: "plna" }, "*"), 60);
+    }
+    function nabidni() {
+      const proc = U.get("usporne");
+      if (!/^(pad|pomale)$/.test(proc) || cti("praha.spadla.videl", "") === "1") return;
+      const en = !/^(cs|sk)/i.test(navigator.language), n = document.createElement("div"), t2 = document.createElement("span");
+      n.id = "popadu";
+      n.setAttribute("role", "status");
+      t2.textContent = proc === "pad" ? en ? "The map crashed before, so it now runs in saver quality." : "Mapa předtím spadla, proto teď jede úsporně." : en ? "Full quality takes too long to prepare here, so the map runs in saver quality." : "Plná kvalita se tu chystá moc dlouho, mapa proto jede úsporně.";
+      n.append(t2);
+      const b = (x, f) => {
+        const e = document.createElement("button");
+        e.type = "button";
+        e.textContent = x;
+        e.onclick = f;
+        n.append(e);
+      };
+      b(en ? "Back to full quality" : "Vrátit plnou kvalitu", () => {
+        pis("praha.usporne", "0");
+        pis("praha.rezim", "0");
+        vybral("0");
+      });
+      b(en ? "Keep saver" : "Nechat úsporně", () => {
+        pis("praha.spadla.videl", "1");
+        n.remove();
+      });
+      document.body.append(n);
+    }
     pi.onchange = (e) => {
       provoz = pi.checked;
       pis("praha.provoz", provoz ? "1" : "0");
@@ -242,7 +519,8 @@
     };
     st0.textContent = `#kvalita{display:flex;align-items:center;gap:8px;color:#fff;font-size:13px}#kvalita>div{display:flex;border:2px solid #fff;border-radius:8px;overflow:hidden}#kvalita label{position:relative;display:grid;place-items:center;min-height:34px;padding:0 11px;cursor:pointer}#kvalita label:hover{background:#39424d}#kvalita label:has(:checked){background:#fff;color:#14181e}#kvalita label:has(:checked) span::before{content:"✓ ";font-weight:800}#kvalita input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#kvalita label:has(:focus-visible){outline:3px solid #ffd24a;outline-offset:-4px}
 #provoz{display:flex;align-items:center;gap:7px;min-height:38px;color:#fff;font-size:13px;cursor:pointer}#provoz[hidden]{display:none}#provoz input{width:20px;height:20px;margin:0;accent-color:#ffd24a}#provoz input:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
-@media(pointer:coarse){#kvalita label,#provoz{min-height:44px}}`;
+#popadu{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:31;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;background:#14181e;color:#fff;border-radius:10px;padding:12px 16px;font:500 15px/1.4 -apple-system,"Segoe UI",sans-serif}#popadu button{font:inherit;font-weight:600;min-height:40px;padding:0 14px;border-radius:8px;border:2px solid #fff;background:none;color:#fff;cursor:pointer}#popadu button:first-of-type{background:#ffd24a;border-color:#ffd24a;color:#111}#popadu button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+@media(pointer:coarse){#kvalita label,#provoz,#popadu button{min-height:44px}}`;
     document.head.append(st0);
     new MutationObserver(popis).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     okno.insertBefore(kv, $z("zn"));
@@ -255,15 +533,17 @@
     }, start() {
       nastav();
       if (zap) prepisZivot();
+      nabidni();
     }, kresli(z) {
       smi = z;
       spust();
     }, ostry() {
+      if (B52Mira.meritko < 1 && Vykon.volba === "auto") B52Mira.meritko = 1;
       if (!zap) return;
-      B52Mira.meritko = 1;
       for (let i = 0; i < 4; i++) Praha.krok(0);
     } };
   })();
+  Vykon.start();
   Uspora.start();
   Uspora.kresli(!U.has("pozadi"));
   const NA15 = Math.PI / 180 * 15 / 55e-4, NA5 = Math.PI / 180 * 5 / 55e-4, vpravo = $z("b20vpravo") || document.body;
@@ -777,10 +1057,7 @@
           popisky();
         }
         if (s.ceka || k.ceka) hlidejKresbu(k);
-        else if (karta === k && s.cislo) {
-          clearTimeout(k.pryc);
-          k.pryc = setTimeout(() => karta === k && !kk.matches(":hover,:focus-within") && schovejKartu(), 3e4);
-        }
+        if (karta === k && !k.ceka && (s.cislo && !s.ceka || s.za)) zmizni(k);
       } catch {
         hlidejKresbu(k);
       }
@@ -788,7 +1065,7 @@
   }
   const veta = (k) => {
     const s = k.stav;
-    return k.chyba || s.odmitnuto ? J("Tohle se poslat nepovedlo.", "This could not be sent.") : k.neulozeno ? J("Program neběží. Pusť ho znovu a nech tohle okno otevřené.", "The program is not running. Start it again and keep this window open.") : s.cislo && !s.ceka && !k.ceka ? J(`Odesláno, díky. Číslo ${s.cislo}`, `Sent, thanks. Number ${s.cislo}`) : s.potize ? J("Uloženo. Pošle se to samo, až budeš online.", "Saved. It gets sent once you are online.") : "";
+    return k.chyba || s.odmitnuto ? J("Toto se poslat nepovedlo.", "This could not be sent.") : k.neulozeno ? J("Program neběží. Pusť ho znovu a nech toto okno otevřené.", "The program is not running. Start it again and keep this window open.") : s.cislo && !s.ceka && !k.ceka ? J(`Odesláno, díky. Číslo ${s.cislo}`, `Sent, thanks. Number ${s.cislo}`) : s.potize ? J("Uloženo. Pošle se to samo, až budeš online.", "Saved. It gets sent once you are online.") : "";
   };
   function popisky() {
     if (kresli) {
@@ -814,7 +1091,7 @@
     }
     if (karta) {
       kk.style.bottom = innerHeight - okno.getBoundingClientRect().top + 10 + "px";
-      const x = veta(karta) || J("Odesílám…", "Sending…");
+      const x = veta(karta) || (karta.stav.za ? J("Díky, máme to uložené a pošle se to samo.", "Thanks, it is saved and sends itself.") : J("Odesílám…", "Sending…"));
       if (kk.firstChild.textContent !== x) kk.firstChild.textContent = x;
       const [, dopl, zpet, x2] = kk.children;
       dopl.textContent = J("Doplnit", "Add more");
@@ -835,6 +1112,16 @@
     kk.hidden = false;
     popisky();
     hlidejKresbu(k);
+  }
+  function zmizni(k) {
+    if (k.pryc) return;
+    const pryc = () => {
+      k.pryc = 0;
+      if (karta !== k) return;
+      if (kk.matches(":hover,:focus-within")) k.pryc = setTimeout(pryc, 1500);
+      else if (!k.stav.potize && !k.chyba && !k.neulozeno && !k.stav.odmitnuto) schovejKartu();
+    };
+    k.pryc = setTimeout(pryc, 6e3);
   }
   function schovejKartu() {
     karta = null;
@@ -874,7 +1161,7 @@
     } catch {
       k.fotka = null;
       popisky();
-      rekni(J("Tahle fotka nejde přečíst. Zkus jinou.", "This photo cannot be read. Try another one."), 7e3);
+      rekni(J("Tato fotka nejde přečíst. Zkus jinou.", "This photo cannot be read. Try another one."), 7e3);
       return;
     }
     popisky();
@@ -1019,10 +1306,10 @@
           rekni("Tady mapa končí.");
         }
       }
-      posli("stav", { s: { v: verze, X, Y, h: c[1], dal: v.dal, pitch: v.pitch, yaw: v.yaw, fov: v.fov, vx, vy, klid, prace: p, platne: sousede(X, Y), klavesy: [...drzeno.values()], hodina: stav().hodina, cas: { rezim: Praha.cas.rezim, ms: Praha.cas.ms, rychlost: Praha.cas.rychlost }, pocasi: zkus(() => B33Pocasi.druh), rok: zkus(() => RocniObdobi.nazev), vrstvy: kryty().map((i) => i.checked), odk: zkus(() => B20.ui.ODK.map((q) => q.dej()).filter(Boolean).join("&")) || "", volba: zkus(() => B52.volba), uroven: zkus(() => B52.uroven), kp: kp.hidden ? "" : kp.textContent } });
+      posli("stav", { s: { v: verze, X, Y, h: c[1], dal: v.dal, pitch: v.pitch, yaw: v.yaw, fov: v.fov, vx, vy, klid, prace: p, platne: sousede(X, Y), klavesy: [...drzeno.values()], hodina: stav().hodina, cas: { rezim: Praha.cas.rezim, ms: Praha.cas.ms, rychlost: Praha.cas.rychlost }, pocasi: zkus(() => B33Pocasi.druh), rok: zkus(() => RocniObdobi.nazev), vrstvy: kryty().map((i) => i.checked), odk: zkus(() => B20.ui.ODK.map((q) => q.dej()).filter(Boolean).join("&")) || "", volba: Vykon.volba, stupen: Vykon.st.stupen, kp: kp.hidden ? "" : kp.textContent } });
     };
     var hlas = hlas2;
-    const posli = (mapa, o) => parent.postMessage({ mapa, ...o }, "*"), PL = new Set(window.__STREAM_VALID_TILES || []), pozice = Moduly && window.B52, drzeno = /* @__PURE__ */ new Map();
+    const posli = (mapa, o) => parent.postMessage({ mapa, ...o }, "*"), PL = new Set(window.__STREAM_VALID_TILES || []), pozice = Moduly && window.B52, drzeno = /* @__PURE__ */ new Map(), kl = (e) => e.key === "+" ? "=" : e.key.toLowerCase();
     let mys = 0, verze = 0, otisk = "", zmena2 = 0, odeslano = 0, min0 = null, vx = 0, vy = 0, konecTu = -1e9, posOdk = null, hotovo = false;
     const sousede = (x, y) => {
       const e = Math.floor(x / 1e3), n = Math.floor(y / 1e3), o = [];
@@ -1056,10 +1343,13 @@
       drzeno.clear();
     });
     addEventListener("keydown", (e) => {
-      if (!e.metaKey && !e.ctrlKey && /^(Arrow|Page|[wasdqerf+=-]$)/i.test(e.key)) drzeno.set(e.key.toLowerCase(), e.key);
+      if (!e.metaKey && !e.ctrlKey && /^(Arrow|Page|[wasdqerf+=-]$)/i.test(e.key) && !drzeno.has(kl(e))) {
+        drzeno.set(kl(e), e.key);
+        hlas2();
+      }
     }, true);
     addEventListener("keyup", (e) => {
-      drzeno.delete(e.key.toLowerCase());
+      drzeno.delete(kl(e));
       if (e.key === "Meta") drzeno.clear();
     }, true);
     const prace = () => !!(mys || kresli || prst !== null || Praha.stav().jede || zkus(() => B20.ridi()) || document.querySelector("dialog[open],#b20panel:not([hidden]),#b20vrstvy:not([hidden]),#b33pocasi:not([hidden])") || document.body.classList.contains("b33vyber") || /^(TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.matches("input[type=text],input[type=search],input:not([type])"));
@@ -1083,9 +1373,7 @@
       kryty().forEach((i, k) => {
         if (s.vrstvy[k] !== void 0 && i.checked !== s.vrstvy[k]) i.click();
       });
-      zkus(() => {
-        if (s.volba === "auto" && B52.uroven !== s.uroven) B52.prepni(s.uroven);
-      });
+      zkus(() => Vykon.prevezmi(s));
       Praha.krok(0);
     }
     let bezi = false, dalsi = null;
@@ -1147,11 +1435,12 @@
           if (c.ceka) hlidej();
         });
       } else if (z.mapa === "konec") {
+        self.__KONCI__ = true;
         vpredu = false;
         Uspora.kresli(false);
         setTimeout(() => zkus(() => gl.getExtension("WEBGL_lose_context").loseContext()), 230);
       } else if (z.mapa === "sipka" && vpredu && !kresli && SM4[z.key]) cmdSipka(z.key, z.opak);
-      else if (z.mapa === "vzkaz") rekni(z.text);
+      else if (z.mapa === "vzkaz") rekni(document.documentElement.lang === "en" && z.en || z.text, 7e3);
       else if (z.mapa === "vyfot") {
         Uspora.ostry();
         Praha.krok(0);

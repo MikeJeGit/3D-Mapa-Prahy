@@ -1,5 +1,5 @@
 // 3D mapa Prahy pro Windows a Mac. Stáhne čtverce města, ověří jejich otisk a ukáže je v prohlížeči.
-// Poslouchá jen na 127.0.0.1. Ven odchází jen to, co člověk sám odešle: hlášení chyby, fotka a „potvrdit chybu“.
+// Poslouchá jen na 127.0.0.1. Ven odchází jen to, co člověk sám odešle: hlášení chyby i s identifikátorem, fotka a „potvrdit chybu“.
 package main
 
 import (
@@ -31,7 +31,7 @@ var web embed.FS
 
 // Klíč je veřejná půlka, jen se jím ověřuje podpis mapy.
 var (
-	verzeProgramu = "0.2"
+	verzeProgramu = "0.3"
 	vydanaAdresa  = "https://github-3dmapa-praha.mikeo.cz/praha3d"
 	vydanyKlic    = "MCowBQYDK2VwAyEAs2B/pgqzI3ccnRT84OqfiqILH9H9oCG+xeOfoatY9JI="
 )
@@ -59,31 +59,34 @@ func bezpecna(adresa string) bool {
 }
 
 type Appka struct {
-	slozka    string
-	mu        sync.Mutex
-	s         *Seznam
-	seznamOd  time.Time   // kdy jsme se naposledy ptali po novém seznamu
-	svet      atomic.Bool // úložiště nás poslalo na cestu pro cizinu
-	stav      *Stav       // veřejný stav mapy: nahlášené chyby, na co se čeká, na čem se dělá
-	stavOd    time.Time
-	budik     chan struct{} // popožene odesílání čekajících hlášení
-	posta     sync.Mutex    // hlášení odcházejí po jednom
-	kresby    sync.Mutex    // úpravy rozkreslených hlášení na disku
-	naCase    map[string]time.Time
-	poslano   map[string]time.Time
-	potize    atomic.Bool // poslední odesílání nevyšlo
-	takyMu    sync.Mutex
-	posledni  string            // číslo posledního doručeného hlášení
-	st        map[string]Soubor // co je na disku a mapa to ukazuje; po aktualizaci seznamu drží starou verzi, dokud člověk neklikne
-	prace     *Prace
-	adresy    *Adresar // adresy Prahy pro hledání, nil = ještě nejsou
-	adrSoubor Soubor
-	adrOd     time.Time
-	adrPrace  sync.Mutex
-	zive      atomic.Int64
-	ticho     atomic.Int64 // kdy se zavřelo poslední okno
-	konec     chan struct{}
-	jednou    sync.Once
+	slozka     string
+	mu         sync.Mutex
+	s          *Seznam
+	seznamOd   time.Time   // kdy jsme se naposledy ptali po novém seznamu
+	svet       atomic.Bool // úložiště nás poslalo na cestu pro cizinu
+	stav       *Stav       // veřejný stav mapy: nahlášené chyby, na co se čeká, na čem se dělá
+	stavOd     time.Time
+	budik      chan struct{} // popožene odesílání čekajících hlášení
+	posta      sync.Mutex    // hlášení odcházejí po jednom
+	kresby     sync.Mutex    // úpravy rozkreslených hlášení na disku
+	naCase     map[string]time.Time
+	poslano    map[string]time.Time
+	noveOd     time.Time   // kdy naposledy odešlo nové hlášení
+	potize     atomic.Bool // poslední odesílání nevyšlo
+	takyMu     sync.Mutex
+	identitaMu sync.Mutex
+	nacitani   nacitani
+	posledni   string            // číslo posledního doručeného hlášení
+	st         map[string]Soubor // co je na disku a mapa to ukazuje; po aktualizaci seznamu drží starou verzi, dokud člověk neklikne
+	prace      *Prace
+	adresy     *Adresar // adresy Prahy pro hledání, nil = ještě nejsou
+	adrSoubor  Soubor
+	adrOd      time.Time
+	adrPrace   sync.Mutex
+	zive       atomic.Int64
+	ticho      atomic.Int64 // kdy se zavřelo poslední okno
+	konec      chan struct{}
+	jednou     sync.Once
 }
 
 func (a *Appka) seznam() *Seznam { a.mu.Lock(); defer a.mu.Unlock(); return a.s }
@@ -126,6 +129,9 @@ func nova(slozka string) (*Appka, error) {
 	if b, err := os.ReadFile(filepath.Join(slozka, "stazeno.json")); err == nil {
 		json.Unmarshal(b, &a.st)
 	}
+	a.nacitani.nacti(filepath.Join(slozka, "nacitani.json"))
+	a.noveOd = a.posledniNove()
+	a.identita() // vznikne při prvním spuštění; když to nejde, zkusí se to znovu u hlášení
 	for j, f := range a.st {
 		if !reCtverec.MatchString(j) || !reOtisk.MatchString(f.Sha256) || !a.mam(f) {
 			delete(a.st, j)
@@ -191,7 +197,7 @@ func (a *Appka) sluzba() http.Handler {
 	m.HandleFunc("GET /zive", a.zivo)
 	m.HandleFunc("GET /stav.json", func(o http.ResponseWriter, q *http.Request) {
 		a.mu.Lock()
-		obnov := time.Since(a.seznamOd) > 600*krok && !a.prace.Bezi
+		obnov := time.Since(a.seznamOd) >= 600*krok && !a.prace.Bezi
 		if obnov {
 			a.seznamOd = time.Now()
 		}
@@ -227,7 +233,7 @@ func (a *Appka) sluzba() http.Handler {
 			nazev, co = "Čtverec "+z.Ctverec, []string{z.Ctverec}
 		}
 		if len(co) == 0 || z.Ctverec != "" && !reCtverec.MatchString(z.Ctverec) {
-			http.Error(o, "tohle v mapě není", 404)
+			http.Error(o, "toto v mapě není", 404)
 			return
 		}
 		if err := a.spustStahovani(nazev, co); err != nil {
@@ -250,7 +256,9 @@ func (a *Appka) sluzba() http.Handler {
 	})
 	a.trasyHlaseni(m)
 	a.trasyStavu(m)
+	a.trasyIdentity(m)
 	a.trasyAdres(m)
+	a.trasyNacitani(m)
 	return http.HandlerFunc(func(o http.ResponseWriter, q *http.Request) {
 		h := o.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
@@ -264,7 +272,7 @@ func (a *Appka) sluzba() http.Handler {
 		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' data: blob:; frame-src "+ramce+"; frame-ancestors "+ramce+"; base-uri 'none'; form-action 'none'")
 		host, p, err := net.SplitHostPort(q.Host)
 		if err != nil || p != port || !reHost.MatchString(host) {
-			http.Error(o, "Jen z tohohle počítače.", 403)
+			http.Error(o, "Jen z tohoto počítače.", 403)
 			return
 		}
 		// cizí web nesmí ani číst obrázky a proudy: držel by program zapnutý; smí jen odkázat na stránku
@@ -468,11 +476,43 @@ func (a *Appka) zivo(o http.ResponseWriter, q *http.Request) {
 	o.Header().Set("Content-Type", "text/event-stream")
 	io.WriteString(o, "data: ano\n\n")
 	http.NewResponseController(o).Flush()
+	spadlo, pryc := a.nacitani.zije(q.URL.Query().Get("mapa"))
+	defer pryc()
 	a.zive.Add(1)
 	defer func() { a.ticho.Store(time.Now().UnixNano()); a.zive.Add(-1) }()
-	select {
-	case <-q.Context().Done():
-	case <-a.konec:
+	for {
+		select {
+		case <-q.Context().Done():
+			return
+		case <-a.konec:
+			return
+		case okno := <-spadlo:
+			fmt.Fprintf(o, "data: spadlo %s\n\n", okno)
+			http.NewResponseController(o).Flush()
+		}
+	}
+}
+
+func (a *Appka) hlidejAktualizace() {
+	t := time.NewTicker(max(60*krok, 50*time.Millisecond))
+	defer t.Stop()
+	for {
+		select {
+		case <-a.konec:
+			return
+		case <-t.C:
+			a.mu.Lock()
+			obnov := time.Since(a.seznamOd) >= 600*krok && !a.prace.Bezi
+			if obnov {
+				a.seznamOd = time.Now()
+			}
+			a.mu.Unlock()
+			if obnov {
+				a.nactiSeznam()
+				a.obnovStav()
+				a.obnovAdresy()
+			}
+		}
 	}
 }
 
@@ -560,6 +600,7 @@ func server() error {
 		po = time.Duration(ms) * time.Millisecond
 	}
 	go a.hlidejKonec(po)
+	go a.hlidejAktualizace()
 	go a.dorucuj()
 	go a.obnovStav()
 	go a.obnovAdresy()
@@ -607,6 +648,6 @@ func main() {
 		}
 	}
 	if os.Getenv("PRAHA_BEZ_PROHLIZECE") == "" {
-		otevri("http://127.0.0.1:" + port + "/")
+		otevriMapu("http://127.0.0.1:" + port + "/")
 	}
 }

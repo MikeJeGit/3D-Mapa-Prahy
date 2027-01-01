@@ -25,6 +25,59 @@ import (
 var pripony = []string{"", ".verze", ".zkuseno", ".odeslano", ".odeslana-verze", ".fotka-ceka", ".fotka", ".zpet", ".odmitnuto"}
 
 const poTahu, mezera = 4, 12 // vteřin po poslední změně; nejkratší rozestup dvou oprav téhož hlášení
+const meziNovymi = 5         // vteřin mezi dvěma novými hlášeními; další počká ve frontě a odejde samo
+
+// brzy = nové hlášení ještě nesmí ven, od posledního neuběhlo dost času.
+type brzy struct{}
+
+func (brzy) Error() string { return "další hlášení odejde za chvilku samo" }
+
+// posledniNove najde, kdy odešlo poslední nové hlášení, ať rozestup platí i po novém spuštění.
+func (a *Appka) posledniNove() (t time.Time) {
+	m, _ := filepath.Glob(filepath.Join(a.slozka, "hlaseni", "*.odeslano"))
+	for _, f := range m {
+		if i, err := os.Stat(f); err == nil && i.ModTime().After(t) && !i.ModTime().After(time.Now()) {
+			t = i.ModTime()
+		}
+	}
+	return
+}
+
+// doNoveho řekne, za jak dlouho smí odejít další nové hlášení.
+func (a *Appka) doNoveho() time.Duration {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return time.Until(a.noveOd.Add(meziNovymi * krok))
+}
+
+func (a *Appka) odeslaNove() { a.mu.Lock(); a.noveOd = time.Now(); a.mu.Unlock() }
+
+// jeNove: u nás ještě není a člověk ho nevzal zpět, platí pro něj rozestup.
+func jeNove(f string) bool { return !jeSoubor(f+".odeslano") && !jeSoubor(f+".zpet") }
+
+// odpocet řekne, za kolik vteřin hlášení odejde, když ho drží rozestup; jinak nula. Počítá i ta, která jsou ve frontě před ním.
+func (a *Appka) odpocet(f string) int {
+	if !jeSoubor(f) || !jeNove(f) || jeSoubor(f+".odmitnuto") || a.potize.Load() {
+		return 0
+	}
+	pred := time.Duration(0)
+	for _, x := range a.fronta() {
+		if x == f {
+			break
+		}
+		if jeNove(x) {
+			pred++
+		}
+	}
+	d := max(a.doNoveho(), 0) + pred*meziNovymi*krok
+	a.mu.Lock()
+	sam := time.Until(a.naCase[f])
+	a.mu.Unlock()
+	if d <= max(sam, 0) {
+		return 0
+	}
+	return int((d + krok - 1) / krok)
+}
 
 func smazHlaseni(f string) {
 	for _, p := range pripony[1:] {
@@ -114,13 +167,28 @@ func (a *Appka) dorovnejPodZamkem(f string) (string, error) {
 		return "", err
 	}
 	if len(c) == 0 {
+		if a.doNoveho() > 0 {
+			return "", brzy{}
+		}
 		if err := zapis(f+".zkuseno", nil); err != nil {
 			return "", err
 		}
-		telo, err := zabal(b, jeSoubor(f+".fotka-ceka"))
+		kdo := a.hlasici()
+		telo, err := zabal(b, jeSoubor(f+".fotka-ceka"), kdo)
 		var n string
 		if err == nil {
-			n, err = naPrijem("/hlaseni", telo, 25*time.Second)
+			var obsazeno bool
+			a.odeslaNove()
+			n, obsazeno, err = naPrijemNove(telo)
+			if o := (odmitnuto{}); kdo != nil && errors.As(err, &o) && o.stav == 400 { // starší příjem identifikátor nezná a odmítl by kvůli němu celé hlášení
+				if telo, err = zabal(b, jeSoubor(f+".fotka-ceka"), nil); err == nil {
+					n, _, err = naPrijemNove(telo)
+				}
+			}
+			a.odeslaNove() // u pomalého připojení se počítá od konce, ať k nám nedorazí dvě hned po sobě
+			if obsazeno && kdo != nil {
+				a.kodObsazen(kdo["kod"])
+			}
 		}
 		if err == nil && n == "" {
 			err = errors.New("příjem hlášení neposlal číslo")
@@ -190,7 +258,15 @@ func (a *Appka) doruc(vsechno bool) time.Duration {
 			za = min(za, d)
 			continue
 		}
+		if d := a.doNoveho(); d > 0 && jeNove(f) {
+			za = min(za, d)
+			continue
+		}
 		_, err := a.dorovnej(f)
+		if errors.As(err, &brzy{}) { // mezitím odešlo jiné
+			za = min(za, meziNovymi*krok)
+			continue
+		}
 		var n neznam
 		if err != nil && !errors.As(err, &odmitnuto{}) && !errors.As(err, &n) { // nejsme připojení nebo je limit, zkusíme to za minutu
 			a.potize.Store(true)
@@ -210,7 +286,16 @@ func (a *Appka) rozluc() {
 		return
 	}
 	h := make(chan struct{})
-	go func() { a.doruc(true); close(h) }()
+	go func() {
+		defer close(h)
+		for len(a.fronta()) > 0 {
+			za := a.doruc(true)
+			if za >= 60*krok { // nejsme připojení, příště
+				return
+			}
+			time.Sleep(max(za, 10*time.Millisecond))
+		}
+	}()
 	select {
 	case <-h:
 	case <-time.After(10 * time.Second):
@@ -285,7 +370,7 @@ func (a *Appka) trasyKresby(m *http.ServeMux) {
 			return
 		}
 		if jeSoubor(a.cestaHlaseni(h.Id)) {
-			http.Error(o, "tohle hlášení už tu je", 409)
+			http.Error(o, "toto hlášení už tu je", 409)
 			return
 		}
 		if zapis(a.cestaKresby(h.Id), b) != nil {
@@ -342,7 +427,7 @@ func (a *Appka) trasyKresby(m *http.ServeMux) {
 		}
 		f := a.cestaHlaseni(i)
 		c, _ := os.ReadFile(f + ".odeslano")
-		posli(o, map[string]any{"ulozeno": jeSoubor(f), "cislo": string(c), "ceka": jeSoubor(f) && zbyva(f), "potize": a.potize.Load(), "odmitnuto": jeSoubor(f + ".odmitnuto"), "fotka": jeSoubor(f + ".fotka"), "fotkaCeka": jeSoubor(f + ".fotka-ceka")})
+		posli(o, map[string]any{"ulozeno": jeSoubor(f), "cislo": string(c), "ceka": jeSoubor(f) && zbyva(f), "za": a.odpocet(f), "potize": a.potize.Load(), "odmitnuto": jeSoubor(f + ".odmitnuto"), "fotka": jeSoubor(f + ".fotka"), "fotkaCeka": jeSoubor(f + ".fotka-ceka")})
 	})
 	m.HandleFunc("POST /kresba/{id}/zpet", func(o http.ResponseWriter, q *http.Request) {
 		i := id(o, q)

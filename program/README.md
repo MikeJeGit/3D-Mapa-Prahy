@@ -4,7 +4,7 @@
 
 Malý server v Go. Stáhne části mapy, zkontroluje jejich podpis a ukáže je v prohlížeči. Poslouchá jen na tvém počítači. Žádné cizí knihovny nepotřebuje, stačí [Go](https://go.dev/dl/) 1.27 nebo novější.
 
-**Zkusit:** v téhle složce napiš `go run .` a otevře se prohlížeč.
+**Zkusit:** v této složce napiš `go run .` a otevře se prohlížeč.
 
 **Mac:** `./sestav.sh` udělá na Macu aplikaci pro Apple i Intel a oba programy pro Windows. Najdeš je ve složce `hotovo`.
 
@@ -12,9 +12,9 @@ Malý server v Go. Stáhne části mapy, zkontroluje jejich podpis a ukáže je 
 
 **Testy:** `go test ./...`
 
-Mapa v téhle složce není, stáhne si ji program sám. Má [vlastní podmínky](../LICENCE.md). Kód je pod licencí [MIT](LICENSE).
+Mapa v této složce není, stáhne si ji program sám. Má [vlastní podmínky](../LICENCE.md). Kód je pod licencí [MIT](LICENSE).
 
-Co je kde: `main.go` server a stránky, `stahovani.go` stahování, `seznam.go` kontrola podpisu, `adresy.go` hledání domů, `kresba.go` a `hlaseni.go` hlášení chyb, `web/` stránky a ovládání v mapě.
+Co je kde: `main.go` server a stránky, `stahovani.go` stahování, `seznam.go` kontrola podpisu, `adresy.go` hledání domů, `kresba.go` a `hlaseni.go` hlášení chyb, `identifikator.go` osm číslic v Moje hlášení, `web/` stránky a ovládání v mapě.
 
 ## English
 

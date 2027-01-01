@@ -1,18 +1,5 @@
-<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Praha 3D</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#cfe1f0}iframe,#stop{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}#stop{z-index:5;object-fit:fill;transition:opacity .22s linear;pointer-events:none}iframe{z-index:1}iframe.stary{z-index:3;transition:opacity .18s linear;pointer-events:none}iframe.predek{z-index:2}</style></head><body><script>try {
-  new EventSource("/zive");
-  if (localStorage.getItem("praha.usporne") === null) {
-    let g = "";
-    try {
-      const c = document.createElement("canvas").getContext("webgl"), e = c.getExtension("WEBGL_debug_renderer_info");
-      g = c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER) || "";
-      c.getExtension("WEBGL_lose_context").loseContext();
-    } catch {
-    }
-    const silny = /Apple M\d+ (Pro|Max|Ultra)|RTX|Radeon RX [6-9]\d{3}/.test(g) && (navigator.hardwareConcurrency || 0) >= 10;
-    localStorage.setItem("praha.usporne", silny ? "0" : "1");
-  }
-} catch {
-}
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Praha 3D</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#cfe1f0}iframe,#stop{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}#stop{z-index:5;object-fit:fill;transition:opacity .22s linear;pointer-events:none}iframe{z-index:1}iframe.stary{z-index:3;transition:opacity .18s linear;pointer-events:none}iframe.predek{z-index:2}</style></head><body><script>const MAPA_ID = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+const ZIVE = new EventSource("/zive?mapa=" + MAPA_ID);
 "use strict";
 const HRANA = 200, ZPET = 80, STRANKA = /e(-?\d+)_n(-?\d+)\.html$/;
 if (self !== top) {
@@ -20,8 +7,11 @@ if (self !== top) {
   u.searchParams.set("ram", "1");
   location.replace(u);
 } else (() => {
-  const U = new URLSearchParams(location.search), mistni = /^(127\.0\.0\.1|localhost)$/.test(location.hostname), dva = U.has("dva"), jeden = !dva && (mistni || matchMedia("(pointer: coarse)").matches);
-  let poslAdr = "", oddelene = mistni, cislo = 0, predek = null, soused = null, minuly = "", vymena = null, posledniVymena = 0, vadny = {}, url = 0;
+  const U = new URLSearchParams(location.search), mistni = /^(127\.0\.0\.1|localhost)$/.test(location.hostname), dotyk = matchMedia("(pointer: coarse)").matches;
+  let jeden = !U.has("dva") && (U.has("jeden") || dotyk || !(navigator.deviceMemory >= 16));
+  const DALEKO = 1400;
+  let stojiOd = 0;
+  let poslAdr = "", rekl = "", oddelene = mistni, cislo = 0, predek = null, soused = null, minuly = "", vymena = null, posledniVymena = 0, vadny = {}, url = 0;
   const mereni = window.__MERENI__ = [];
   const jmeno = (x, y) => `e${Math.floor(x / 1e3)}_n${Math.floor(y / 1e3)}`, rekni = (r, z) => r && r.el.contentWindow && r.el.contentWindow.postMessage(z, "*");
   const uloziste = () => {
@@ -35,9 +25,33 @@ if (self !== top) {
     }
     return o;
   };
+  const cti = (k) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  }, pis = (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+    }
+  };
+  const setri = () => cti("praha.spadla") || (/\bOPR\//.test(navigator.userAgent) && cti("praha.rezim") !== "0" ? "opera" : "");
+  let ramu = 0;
+  ZIVE.onmessage = (e) => {
+    const r = [predek, soused].find((q) => q && e.data === "spadlo " + q.okno);
+    if (r) spadla(r, "pad");
+  };
   function ram(t, dotaz, hash, vzadu) {
-    const el = document.createElement("iframe"), q = new URLSearchParams(dotaz);
+    const el = document.createElement("iframe"), q = new URLSearchParams(dotaz), us = setri();
     q.set("ram", "1");
+    const okno = `${MAPA_ID}r${ramu++}`;
+    q.set("okno", okno);
+    if (us) {
+      q.set("usporne", us);
+      jeden = true;
+    }
     if (vzadu) q.set("pozadi", "1");
     const puvod = oddelene ? `http://d${(jeden ? Math.floor(cislo++ / 10) : cislo++) % 6 + 1}.localhost:${location.port}` : location.origin;
     if (oddelene) el.name = JSON.stringify({ uloziste: uloziste() });
@@ -45,7 +59,7 @@ if (self !== top) {
     el.title = "Mapa Prahy";
     el.src = `${puvod}/stranky/${t}.html?${q}${hash || ""}`;
     if (!vzadu) el.className = "predek";
-    const r = { el, t, dotaz, hash, vzadu, od: performance.now(), zije: false, hotov: false, s: null };
+    const r = { el, t, dotaz, hash, vzadu, od: performance.now(), zije: false, hotov: false, s: null, us, okno };
     document.body.append(el);
     r.hlidac = setTimeout(() => {
       if (r.zije) return;
@@ -65,6 +79,76 @@ if (self !== top) {
     }, oddelene ? 8e3 : 7e4);
     return r;
   }
+  function pohlidej(s, pokus) {
+    setTimeout(() => {
+      if (!predek || predek.hotov || !document.getElementById("stop")) return;
+      if (performance.now() - predek.pracuje < 5e3) {
+        pohlidej(s, pokus);
+        return;
+      }
+      if (pokus) {
+        location.reload();
+        return;
+      }
+      const { t, dotaz, hash } = predek;
+      zrus(predek);
+      predek = ram(t, dotaz, hash, false);
+      predek.zdedil = s;
+      pohlidej(s, 1);
+    }, 9e4);
+  }
+  function spadla(r, proc) {
+    if (r.zrusen || r !== predek && r !== soused) return;
+    jeden = true;
+    if (r === soused) {
+      zrus(r);
+      soused = null;
+      vymena = null;
+      return;
+    }
+    const podruhe = r.us === "pad" || r.us === "pomale";
+    if (!podruhe) pis("praha.spadla", proc);
+    zrus(r);
+    if (soused) zrus(soused);
+    soused = null;
+    vymena = null;
+    const k = document.getElementById("stop");
+    if (k) k.remove();
+    if (podruhe) {
+      predek = null;
+      nejde();
+      return;
+    }
+    const d = r.s ? pohled(r.s) : r.dotaz;
+    predek = ram(r.t, d, r.hash, false);
+    predek.zdedil = r.s ? { ...r.s, klavesy: [] } : r.zdedil;
+  }
+  function nejde() {
+    const en = !/^(cs|sk)/i.test(navigator.language), o = document.createElement("div"), p = (z, x) => {
+      const e = document.createElement(z);
+      e.textContent = x;
+      o.append(e);
+      return e;
+    };
+    o.id = "nejde";
+    o.setAttribute("role", "alert");
+    o.style.cssText = "position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;color:#14181e;font:500 18px/1.45 -apple-system,'Segoe UI',sans-serif";
+    p("b", en ? "The map keeps crashing in this browser." : "V tomto prohlížeči mapa padá.");
+    p("span", en ? "Open the same address in another browser, or try again." : "Otevři stejnou adresu v jiném prohlížeči, nebo to zkus znovu.");
+    const t = (x, f) => {
+      const b = p("button", x);
+      b.style.cssText = "font:inherit;min-height:44px;padding:0 20px";
+      b.onclick = f;
+    };
+    t(en ? "Try again" : "Zkusit znovu", () => location.reload());
+    if (/Windows/.test(navigator.userAgent)) t(en ? "Open in a separate window" : "Otevřít ve zvláštním okně", async (e) => {
+      const r = await fetch("/jinak", { method: "POST" }).catch(() => null);
+      if (!r || !r.ok) e.target.textContent = en ? "It does not work here" : "Tady to nejde";
+    });
+    const a = p("a", en ? "Overview" : "Přehled");
+    a.href = "/";
+    document.body.append(o);
+  }
   function zrus(r) {
     clearTimeout(r.hlidac);
     r.zrusen = true;
@@ -77,6 +161,13 @@ if (self !== top) {
     const [, e, n] = STRANKA.exec(p.t + ".html").map(Number), dx = s.X - e * 1e3 - 500, dy = s.Y - n * 1e3 - 500, venku = Math.max(Math.abs(dx), Math.abs(dy)) - 500;
     const tady = jmeno(s.X, s.Y), l = Math.hypot(s.vx, s.vy);
     let cil = null;
+    if (s.klid && tady !== rekl) {
+      rekl = tady;
+      if (tady !== p.t && s.platne.includes(tady)) fetch("/stav.json").then((o) => o.json()).then((o) => {
+        if (p === predek && !o.stazeno.includes(tady)) rekni(p, { mapa: "vzkaz", text: "Tuto čtvrť ještě nemáš, vidíš ji jen zhruba. Stáhneš ji v Přehledu.", en: "You do not have this district yet, so you see only a rough version. Download it in Overview." });
+      }).catch(() => {
+      });
+    }
     if (venku > 0) cil = tady;
     else {
       const kx = Math.abs(dx) > 500 - HRANA && (l < 8 ? Math.abs(dx) > 440 : s.vx * dx > 0), ky = Math.abs(dy) > 500 - HRANA && (l < 8 ? Math.abs(dy) > 440 : s.vy * dy > 0);
@@ -93,12 +184,30 @@ if (self !== top) {
         soused = null;
       }
     }
+    const stoji = !document.hidden && s.klid && !s.prace && !(s.klavesy && s.klavesy.length);
+    if (!stoji) stojiOd = 0;
+    else stojiOd ||= performance.now();
+    const ted = performance.now(), odpociva = stoji && ted - stojiOd > (jeden ? 45e3 : 2500);
+    if (!odpociva && !soused) cil = null;
+    if (venku <= DALEKO) cil = null;
     if (cil && !soused && !jeden && !(vadny[cil] > performance.now() - 3e4) && (oddelene || s.klid)) {
       soused = ram(cil, pohled(s), "", true);
     }
-    if (soused && soused.hotov && !vymena) rekni(soused, { mapa: "sleduj", s });
-    const smi = venku > (tady === minuly ? ZPET : 0) && s.platne.includes(tady) && s.klid && !s.prace && performance.now() - posledniVymena > 700;
-    if (vymena && performance.now() - vymena.od > 9e3) {
+    if (soused && !vymena && !stoji && !soused.hotov) {
+      zrus(soused);
+      soused = null;
+    }
+    if (soused && soused.hotov && !vymena && stoji && soused.pohled !== s.v) {
+      soused.pohled = s.v;
+      rekni(soused, { mapa: "sleduj", s });
+    }
+    if (!vymena && soused && !soused.hotov && ted - soused.od > 6e4 && !(ted - soused.pracuje < 5e3)) {
+      vadny[soused.t] = ted;
+      zrus(soused);
+      soused = null;
+    }
+    const smi = venku > (tady === minuly ? Math.max(ZPET, DALEKO) : DALEKO) && s.platne.includes(tady) && odpociva && ted - posledniVymena > 700;
+    if (vymena && !document.hidden && performance.now() - vymena.od > 9e3) {
       if (soused) zrus(soused);
       soused = null;
       vymena = null;
@@ -140,7 +249,11 @@ if (self !== top) {
     if (z.mapa === "ziju") {
       r.zije = true;
       clearTimeout(r.hlidac);
-    } else if (z.mapa === "cmd") cmd = z.drzi ? performance.now() : 0;
+    } else if (z.mapa === "ztrata") spadla(r, "pad");
+    else if (z.mapa === "pomale") spadla(r, "pomale");
+    else if (z.mapa === "preklad") r.pracuje = performance.now();
+    else if (z.mapa === "plna") location.reload();
+    else if (z.mapa === "cmd") cmd = z.drzi ? performance.now() : 0;
     else if (z.mapa === "uloz") {
       try {
         z.v === null ? localStorage.removeItem(z.k) : localStorage.setItem(z.k, z.v);
@@ -148,6 +261,7 @@ if (self !== top) {
       }
     } else if (z.mapa === "hotov") {
       r.hotov = true;
+      if (r === predek) setTimeout(nacteno, 5e3);
       r.hotovo = performance.now();
       if (z.titul) document.title = z.titul;
       if (r === predek) r.el.focus();
@@ -165,25 +279,35 @@ if (self !== top) {
       }
     } else if (z.mapa === "stav" && r === predek) {
       r.s = z.s;
-      if (vymena && !jeden && (z.s.v !== vymena.v || z.s.prace)) vymena.stare = true;
+      if (vymena && !jeden && (z.s.v !== vymena.v || z.s.prace || z.s.klavesy.length)) vymena.stare = true;
       if (z.s.klid && performance.now() - url > 700 && r.adr !== z.s.v) {
         url = performance.now();
         r.adr = z.s.v;
         const s = z.s, q = new URLSearchParams({ x: s.X.toFixed(2), y: s.Y.toFixed(2), h: s.h.toFixed(2), d: s.dal.toFixed(1), p: s.pitch.toFixed(4), s: s.yaw.toFixed(4), c: s.hodina.toFixed(2) });
         if (U.has("zkouska")) q.set("zkouska", "1");
-        history.replaceState(PAST, "", poslAdr = `/stranky/${r.t}.html?${q}${s.odk ? "#" + s.odk : ""}`);
+        history.replaceState(PAST, "", poslAdr = `/stranky/${s.platne.includes(jmeno(s.X, s.Y)) ? jmeno(s.X, s.Y) : r.t}.html?${q}${s.odk ? "#" + s.odk : ""}`);
       }
       rozhodni();
     } else if (z.mapa === "nakresleno" && r === soused && vymena) {
-      if (vymena.stare || z.v !== vymena.v) {
+      if (vymena.stare || z.v !== vymena.v || !predek.s || jmeno(predek.s.X, predek.s.Y) !== r.t) {
         vymena = null;
         rozhodni();
       } else prepni(r);
     } else if (z.mapa === "fotka" && r === predek && vymena) {
-      const s = r.s, t = jmeno(s.X, s.Y), i = document.createElement("img");
+      if (r.s.v !== vymena.v || r.s.prace || r.s.klavesy.length) {
+        vymena = null;
+        return;
+      }
+      const s = { ...r.s, klavesy: [] }, t = jmeno(s.X, s.Y), i = document.createElement("img");
       i.id = "stop";
       i.src = URL.createObjectURL(z.obraz);
       i.onload = () => {
+        if (r.s.v !== s.v || r.s.klavesy.length) {
+          URL.revokeObjectURL(i.src);
+          i.remove();
+          vymena = null;
+          return;
+        }
         minuly = r.t;
         vymena = null;
         posledniVymena = performance.now();
@@ -191,6 +315,7 @@ if (self !== top) {
         zrus(r);
         predek = ram(t, pohled(s) + "&jeden=1", "", false);
         predek.zdedil = s;
+        pohlidej(s, 0);
       };
       document.body.append(i);
     }
@@ -224,7 +349,30 @@ if (self !== top) {
   }, get vymena() {
     return vymena;
   } };
-  const d = new URLSearchParams(location.search);
-  predek = ram(STRANKA.exec(location.pathname)[0].slice(0, -5), d.toString(), location.hash, false);
+  let nacita = true;
+  const ohlas = (z) => JSON.stringify({ id: MAPA_ID, ...z }), nacteno = () => {
+    if (nacita) {
+      nacita = false;
+      navigator.sendBeacon("/nacitani", ohlas({ konec: true }));
+    }
+  };
+  const zavrene = () => (cti("praha.zavrene") || "").split(",").filter(Boolean);
+  addEventListener("pagehide", () => {
+    if (nacita) pis("praha.zavrene", [...zavrene(), MAPA_ID].slice(-20).join());
+    nacteno();
+  });
+  const nejisto = () => !!document.wasDiscarded || /Apple/.test(navigator.vendor) && performance.getEntriesByType("navigation")[0]?.type !== "reload";
+  (async () => {
+    try {
+      const o = await (await fetch("/nacitani", { method: "POST", signal: AbortSignal.timeout(2e3), body: ohlas({ zavrene: zavrene(), zahozena: nejisto() }) })).json();
+      if (o.spadla) {
+        pis("praha.spadla", "pad");
+        pis("praha.spadla.videl", "");
+      }
+    } catch {
+    }
+    const d = new URLSearchParams(location.search);
+    predek = ram(STRANKA.exec(location.pathname)[0].slice(0, -5), d.toString(), location.hash, false);
+  })();
   addEventListener("hashchange", () => location.reload());
 })();</script></body></html>

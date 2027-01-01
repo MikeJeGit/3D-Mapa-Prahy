@@ -108,11 +108,11 @@
       return;
     }
     if (!c.je) {
-      ukazBox(el("p", "", v.jm), el("p", "", c.pripravuje ? J("Na téhle části ještě děláme.", "We are still working on this part.") : J("Sem už mapa nesahá.", "The map does not reach this far.")), rada(zpet()));
+      ukazBox(el("p", "", v.jm), el("p", "", c.pripravuje ? J("Na této části ještě děláme.", "We are still working on this part.") : J("Sem už mapa nesahá.", "The map does not reach this far.")), rada(zpet()));
       box.querySelector("button").focus();
       return;
     }
-    const p2 = el("p", "", J(`Tuhle část ještě nemáš. Má ${MB(c.bajtu)}.`, `You do not have this part yet. It is ${MB(c.bajtu)}.`));
+    const p2 = el("p", "", J(`Tuto část ještě nemáš. Má ${MB(c.bajtu)}.`, `You do not have this part yet. It is ${MB(c.bajtu)}.`));
     const b = tlac(J(`Stáhnout ${MB(c.bajtu)}`, `Download ${MB(c.bajtu)}`), async () => {
       b.disabled = true;
       try {
@@ -137,14 +137,17 @@
     b.focus();
   }
   let V = [], vybrany = -1, cislo = 0, hotovo = Promise.resolve();
-  const zMapy = (e) => ({ jm: e.jm, pod: e.pod, zn: e.zn, tr: e.tr, X: e.X, Y: e.Y, dal: e.dal, vlastni: e.vlastni, m: e.m, puvodni: e }), STAV = { stahnout: () => J("není stažené", "not downloaded"), pripravuje: () => J("připravujeme", "coming"), neni: () => J("není v mapě", "not in the map") };
+  const zMapy = (e) => ({ jm: e.jm, pod: e.pod, zn: e.zn, tr: e.tr, X: e.X, Y: e.Y, dal: e.dal, vlastni: e.vlastni, m: e.m, puvodni: e }), STAV = { stahnout: () => J("není stažené", "not downloaded"), pripravuje: () => J("zatím není v mapě", "not in the map yet"), neni: () => J("není v mapě", "not in the map") };
   const zAdres = (a) => ({ jm: a.radek, pod: a.kde, zn: "č.", tr: "d", X: a.x, Y: a.y, dal: 130, vlastni: 25, dum: true, stav: STAV[a.stav] });
   async function najdi(q) {
     if (!q) return { V: B20.MISTA.map((m) => ({ jm: m.jm, pod: m.cast, zn: String(m.i), tr: "", X: m.X, Y: m.Y, m, puvodni: { jm: m.jm, m } })) };
-    const [z, a] = await Promise.all([B20.najdi(q), fetch("/adresy?q=" + encodeURIComponent(q)).then((r) => r.json()).catch(() => ({ mam: false, adresy: [] }))]);
+    const [z, a] = await Promise.all([B20.najdi(q), fetch("/adresy?q=" + encodeURIComponent(q)).then((r) => {
+      if (!r.ok) throw Error(r.status);
+      return r.json();
+    }).catch(() => ({ nebezi: true, adresy: [] }))]);
     if (a.stav && !U.ZDROJE.length) U.ZDROJE.push("");
     if (a.stav) U.ZDROJE[0] = J("Domy hledá náš našeptávač adres, data ČÚZK RÚIAN, stav k ", "Houses are found by our own address search, data ČÚZK RÚIAN as of ") + a.stav.split("-").reverse().map(Number).join(". ") + " (CC BY 4.0).";
-    return { V: [...z.slice(0, a.adresy.length ? 6 : 40).map(zMapy), ...a.adresy.map(zAdres)], bez: !a.mam };
+    return { V: [...z.slice(0, a.adresy.length ? 6 : 40).map(zMapy), ...a.adresy.map(zAdres)], bez: !a.mam, nebezi: a.nebezi };
   }
   function hledej() {
     const c = ++cislo, q = pole.value.trim();
@@ -168,7 +171,7 @@
         l.setAttribute("aria-selected", "false");
         l.onclick = () => vyber(v);
         return l;
-      }), ...V.length ? [] : [el("li", "nic", J("Nic jsme nenašli. Zkus jen začátek názvu.", "Nothing found. Try just the beginning of the name."))], ...q && n.bez ? [el("li", "nic", J("Domy se ještě stahují, zatím najdeš jen ulice a místa.", "Houses are still downloading, for now you can find streets and places."))] : []);
+      }), ...V.length ? [] : [el("li", "nic", n.nebezi ? J("Mezi ulicemi a místy nic takového není.", "No street or place matches.") : J("Nic jsme nenašli. Zkus jen začátek názvu.", "Nothing found. Try just the beginning of the name."))], ...q && n.bez ? [el("li", "nic", n.nebezi ? J("Program neodpovídá, domy teď najít nejdou. Zkus ho pustit znovu.", "The program is not responding, so houses cannot be found right now. Try starting it again.") : J("Domy se ještě stahují, zatím najdeš jen ulice a místa.", "Houses are still downloading, for now you can find streets and places."))] : []);
       for (const l of sez.querySelectorAll(".nic")) l.setAttribute("role", "presentation");
       sez.scrollTop = 0;
     });

@@ -5,6 +5,9 @@ on:
       vydani:
         description: Značka vydání / Release tag
         required: true
+      mapa:
+        description: Očekávaná verze mapy, nepovinné / Expected map version, optional
+        required: false
 permissions:
   contents: write # jen kvůli čtení skrytého konceptu vydání, zkouška nic nezapisuje
 jobs:
@@ -139,10 +142,3 @@ jobs:
           try: q("/ja"); je("po ukončení už neběží", False)
           except OSError: je("po ukončení už neběží", True)
           print("VŠE PROŠLO" if ok else "NĚCO SELHALO"); sys.exit(not ok)
-      - name: Uložit snímky
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: snimky-${{ matrix.stroj }}
-          path: vysledek
-          if-no-files-found: ignore
